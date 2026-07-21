@@ -1,0 +1,23 @@
+﻿Replace the current Bookings placeholder page with the real Reservations module.
+
+Use the existing Bookings page/files if needed, but the UI should say Reservations.
+
+Implement:
+- Reservations SQLite table
+- Reservation model
+- ReservationRepository
+- Reservations/Bookings ViewModel
+- Search
+- Status filter
+- Add/Edit/Delete Reservation
+- Guest dropdown from Guests table
+- Room dropdown from Rooms table
+- Check-in/check-out dates
+- Auto-calculate nights and total amount
+- Prevent overlapping reservations for the same room
+- Update room status when Checked In / Checked Out / Cancelled
+- Keep the same UI style as Rooms and Guests
+
+Do not remove or break Login, Dashboard, Rooms, or Guests.
+
+Run dotnet build after changes and confirm 0 errors.
