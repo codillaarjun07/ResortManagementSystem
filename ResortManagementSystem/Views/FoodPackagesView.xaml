@@ -3,79 +3,105 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:models="clr-namespace:ResortManagementSystem.Models">
     <UserControl.Resources>
-        <Style x:Key="PrimaryButtonStyle" TargetType="Button">
-            <Setter Property="Height" Value="36" />
-            <Setter Property="Padding" Value="16,0" />
-            <Setter Property="Background" Value="#2E3A59" />
-            <Setter Property="Foreground" Value="White" />
-            <Setter Property="BorderBrush" Value="#2E3A59" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Cursor" Value="Hand" />
+        <Style x:Key="PrimaryButtonStyle"
+               TargetType="Button"
+               BasedOn="{StaticResource ButtonBaseStyle}">
+            <Setter Property="Height" Value="40" />
+            <Setter Property="MinWidth" Value="104" />
+            <Setter Property="Padding" Value="17,0" />
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="Foreground" Value="#05232B" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Bold" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}"
+                        <Border x:Name="ButtonBorder"
+                                Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
                                 CornerRadius="10"
                                 Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center"
-                                              VerticalAlignment="Center" />
+                                              VerticalAlignment="Center"
+                                              RecognizesAccessKey="True"
+                                              TextElement.Foreground="{TemplateBinding Foreground}" />
                         </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.88" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.72" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.45" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
         </Style>
 
-        <Style x:Key="LightButtonStyle" TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
-            <Setter Property="Background" Value="White" />
-            <Setter Property="Foreground" Value="#2E3A59" />
-            <Setter Property="BorderBrush" Value="#EEF2FF" />
+        <Style x:Key="LightButtonStyle"
+               TargetType="Button"
+               BasedOn="{StaticResource PrimaryButtonStyle}">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource InputBorderBrush}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
 
-        <Style x:Key="DangerButtonStyle" TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
-            <Setter Property="Background" Value="#DC2626" />
-            <Setter Property="BorderBrush" Value="#DC2626" />
+        <Style x:Key="DangerButtonStyle"
+               TargetType="Button"
+               BasedOn="{StaticResource PrimaryButtonStyle}">
+            <Setter Property="Background" Value="{DynamicResource DangerBrush}" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
         </Style>
 
-        <Style x:Key="SuccessButtonStyle" TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
-            <Setter Property="Background" Value="#16A34A" />
-            <Setter Property="BorderBrush" Value="#16A34A" />
+        <Style x:Key="SuccessButtonStyle"
+               TargetType="Button"
+               BasedOn="{StaticResource PrimaryButtonStyle}">
+            <Setter Property="Background" Value="{DynamicResource SuccessBrush}" />
+            <Setter Property="Foreground" Value="#052E2B" />
+            <Setter Property="BorderBrush" Value="{DynamicResource SuccessBrush}" />
         </Style>
 
-        <Style x:Key="InputStyle" TargetType="TextBox">
-            <Setter Property="Height" Value="38" />
-            <Setter Property="Padding" Value="10,0" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
-            <Setter Property="BorderBrush" Value="#EEF2FF" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="Foreground" Value="#2E3A59" />
-            <Setter Property="Background" Value="White" />
+        <Style x:Key="InputStyle"
+               TargetType="TextBox"
+               BasedOn="{StaticResource TextInputBaseStyle}">
+            <Setter Property="Height" Value="42" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Background" Value="{DynamicResource InputBackgroundBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource InputForegroundBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource InputBorderBrush}" />
         </Style>
 
-        <Style x:Key="ComboStyle" TargetType="ComboBox">
-            <Setter Property="Height" Value="38" />
-            <Setter Property="Padding" Value="8,0" />
-            <Setter Property="BorderBrush" Value="#EEF2FF" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="Foreground" Value="#2E3A59" />
-            <Setter Property="Background" Value="White" />
+        <Style x:Key="ComboStyle"
+               TargetType="ComboBox"
+               BasedOn="{StaticResource ReadableComboBoxStyle}">
+            <Setter Property="Height" Value="42" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Background" Value="{DynamicResource InputBackgroundBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource InputForegroundBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource InputBorderBrush}" />
         </Style>
 
         <Style x:Key="PackageCardStyle" TargetType="Border">
             <Setter Property="Padding" Value="18" />
             <Setter Property="Margin" Value="0,0,16,16" />
-            <Setter Property="Background" Value="White" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
             <Setter Property="CornerRadius" Value="14" />
-            <Setter Property="BorderBrush" Value="#EEF2FF" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="Effect">
                 <Setter.Value>
                     <DropShadowEffect BlurRadius="18"
                                       ShadowDepth="2"
                                       Opacity="0.08"
-                                      Color="#2E3A59" />
+                                      Color="{DynamicResource PrimaryColor}" />
                 </Setter.Value>
             </Setter>
         </Style>
@@ -84,11 +110,72 @@
             <Setter Property="Visibility" Value="Collapsed" />
             <Setter Property="Background" Value="#66000000" />
         </Style>
+
+
+        <Style x:Key="ModernFoodTabItemStyle" TargetType="TabItem">
+            <Setter Property="MinHeight" Value="42" />
+            <Setter Property="MinWidth" Value="128" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="Padding" Value="18,10" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceMutedBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource InputBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="TabBorder"
+                                MinWidth="{TemplateBinding MinWidth}"
+                                MinHeight="{TemplateBinding MinHeight}"
+                                Padding="{TemplateBinding Padding}"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="10">
+                            <ContentPresenter ContentSource="Header"
+                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                              RecognizesAccessKey="True"
+                                              TextElement.Foreground="{TemplateBinding Foreground}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="TabBorder" Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+                                <Setter TargetName="TabBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Panel.ZIndex" Value="2" />
+                                <Setter TargetName="TabBorder" Property="Background" Value="{DynamicResource AccentBrush}" />
+                                <Setter Property="Foreground" Value="#05232B" />
+                                <Setter TargetName="TabBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                <Setter TargetName="TabBorder" Property="BorderBrush" Value="{DynamicResource FocusRingBrush}" />
+                                <Setter TargetName="TabBorder" Property="BorderThickness" Value="2" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="TabBorder" Property="Opacity" Value="0.45" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </UserControl.Resources>
 
-    <Grid Background="#F3F5F9">
-        <TabControl BorderThickness="0"
-                    Background="#F3F5F9">
+    <Grid Background="{DynamicResource AppBackgroundBrush}">
+        <TabControl
+                    BorderThickness="0"
+                    Background="{DynamicResource AppBackgroundBrush}"
+                    ItemContainerStyle="{StaticResource ModernFoodTabItemStyle}"
+                    Foreground="{DynamicResource TextPrimaryBrush}"
+                    Padding="0">
             <TabItem Header="Food Packages">
                 <Grid Margin="0,18,0,0">
                     <Grid.RowDefinitions>
@@ -103,16 +190,16 @@
                         </Grid.ColumnDefinitions>
 
                         <Border Padding="22"
-                                Background="White"
+                                Background="{DynamicResource SurfaceBrush}"
                                 CornerRadius="14"
-                                BorderBrush="#EEF2FF"
+                                BorderBrush="{DynamicResource BorderBrush}"
                                 BorderThickness="1"
                                 Margin="0,0,16,0">
                             <Border.Effect>
                                 <DropShadowEffect BlurRadius="18"
                                                   ShadowDepth="2"
                                                   Opacity="0.08"
-                                                  Color="#2E3A59" />
+                                                  Color="{DynamicResource PrimaryColor}" />
                             </Border.Effect>
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -121,12 +208,12 @@
                                 </Grid.ColumnDefinitions>
                                 <StackPanel>
                                     <TextBlock Text="Food Packages"
-                                               Foreground="#172033"
+                                               Foreground="{DynamicResource TextPrimaryBrush}"
                                                FontSize="22"
                                                FontWeight="SemiBold" />
                                     <TextBlock Text="Manage catering packages, prices, included items, and availability."
                                                Margin="0,6,0,0"
-                                               Foreground="#A3AEC2"
+                                               Foreground="{DynamicResource MutedTextBrush}"
                                                FontSize="14" />
                                 </StackPanel>
                                 <Button Grid.Column="1"
@@ -138,23 +225,23 @@
 
                         <Border Grid.Column="1"
                                 Padding="18"
-                                Background="White"
+                                Background="{DynamicResource SurfaceBrush}"
                                 CornerRadius="14"
-                                BorderBrush="#EEF2FF"
+                                BorderBrush="{DynamicResource BorderBrush}"
                                 BorderThickness="1">
                             <Border.Effect>
                                 <DropShadowEffect BlurRadius="18"
                                                   ShadowDepth="2"
                                                   Opacity="0.08"
-                                                  Color="#2E3A59" />
+                                                  Color="{DynamicResource PrimaryColor}" />
                             </Border.Effect>
                             <StackPanel>
                                 <TextBlock Text="Saved Cart"
-                                           Foreground="#2E3A59"
+                                           Foreground="{DynamicResource TextPrimaryBrush}"
                                            FontWeight="SemiBold" />
                                 <TextBlock Text="{Binding CartMessage}"
                                            Margin="0,8,0,0"
-                                           Foreground="#A3AEC2"
+                                           Foreground="{DynamicResource MutedTextBrush}"
                                            FontSize="12"
                                            TextWrapping="Wrap" />
                                 <Grid Margin="0,12,0,0">
@@ -163,10 +250,10 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Text="{Binding CartItemCount, StringFormat={}{0} item(s)}"
-                                               Foreground="#2E3A59" />
+                                               Foreground="{DynamicResource TextPrimaryBrush}" />
                                     <TextBlock Grid.Column="1"
                                                Text="{Binding CartTotal}"
-                                               Foreground="#2E3A59"
+                                               Foreground="{DynamicResource TextPrimaryBrush}"
                                                FontWeight="SemiBold" />
                                 </Grid>
                                 <Button Content="Checkout"
@@ -184,9 +271,9 @@
                         </Grid.ColumnDefinitions>
 
                         <Border Padding="18"
-                                Background="White"
+                                Background="{DynamicResource SurfaceBrush}"
                                 CornerRadius="14"
-                                BorderBrush="#EEF2FF"
+                                BorderBrush="{DynamicResource BorderBrush}"
                                 BorderThickness="1"
                                 Margin="0,0,16,0">
                             <Grid>
@@ -202,7 +289,7 @@
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Margin="0,0,12,0">
                                         <TextBlock Text="Search"
-                                                   Foreground="#A3AEC2"
+                                                   Foreground="{DynamicResource MutedTextBrush}"
                                                    FontSize="12" />
                                         <TextBox Margin="0,6,0,0"
                                                  Style="{StaticResource InputStyle}"
@@ -210,7 +297,7 @@
                                     </StackPanel>
                                     <StackPanel Grid.Column="1">
                                         <TextBlock Text="Status"
-                                                   Foreground="#A3AEC2"
+                                                   Foreground="{DynamicResource MutedTextBrush}"
                                                    FontSize="12" />
                                         <ComboBox Margin="0,6,0,0"
                                                   Style="{StaticResource ComboStyle}"
@@ -243,14 +330,14 @@
                                                                 <ColumnDefinition Width="Auto" />
                                                             </Grid.ColumnDefinitions>
                                                             <TextBlock Text="{Binding PackageName}"
-                                                                       Foreground="#2E3A59"
+                                                                       Foreground="{DynamicResource TextPrimaryBrush}"
                                                                        FontSize="18"
                                                                        FontWeight="SemiBold"
                                                                        TextWrapping="Wrap" />
                                                             <TextBlock Grid.Column="1"
                                                                        Text="{Binding PriceDisplay}"
                                                                        Margin="12,0,0,0"
-                                                                       Foreground="#2E3A59"
+                                                                       Foreground="{DynamicResource TextPrimaryBrush}"
                                                                        FontSize="17"
                                                                        FontWeight="SemiBold" />
                                                         </Grid>
@@ -259,10 +346,10 @@
                                                                     Orientation="Horizontal"
                                                                     Margin="0,8,0,0">
                                                             <TextBlock Text="{Binding GuestCountDisplay}"
-                                                                       Foreground="#A3AEC2"
+                                                                       Foreground="{DynamicResource MutedTextBrush}"
                                                                        FontSize="13" />
                                                             <TextBlock Text="  |  "
-                                                                       Foreground="#A3AEC2"
+                                                                       Foreground="{DynamicResource MutedTextBrush}"
                                                                        FontSize="13" />
                                                             <TextBlock Text="{Binding StatusDisplay}"
                                                                        Foreground="#16A34A"
@@ -272,16 +359,16 @@
 
                                                         <StackPanel Grid.Row="2" Margin="0,14,0,18">
                                                             <TextBlock Text="{Binding Description}"
-                                                                       Foreground="#2E3A59"
+                                                                       Foreground="{DynamicResource TextPrimaryBrush}"
                                                                        TextWrapping="Wrap"
                                                                        LineHeight="20" />
                                                             <TextBlock Text="Included items"
                                                                        Margin="0,12,0,5"
-                                                                       Foreground="#A3AEC2"
+                                                                       Foreground="{DynamicResource MutedTextBrush}"
                                                                        FontSize="12"
                                                                        FontWeight="SemiBold" />
                                                             <TextBlock Text="{Binding IncludedItems}"
-                                                                       Foreground="#2E3A59"
+                                                                       Foreground="{DynamicResource TextPrimaryBrush}"
                                                                        TextWrapping="Wrap"
                                                                        LineHeight="20" />
                                                         </StackPanel>
@@ -314,9 +401,9 @@
 
                         <Border Grid.Column="1"
                                 Padding="18"
-                                Background="White"
+                                Background="{DynamicResource SurfaceBrush}"
                                 CornerRadius="14"
-                                BorderBrush="#EEF2FF"
+                                BorderBrush="{DynamicResource BorderBrush}"
                                 BorderThickness="1">
                             <Grid>
                                 <Grid.RowDefinitions>
@@ -325,12 +412,12 @@
                                 </Grid.RowDefinitions>
                                 <StackPanel>
                                     <TextBlock Text="Cart Items"
-                                               Foreground="#2E3A59"
+                                               Foreground="{DynamicResource TextPrimaryBrush}"
                                                FontSize="18"
                                                FontWeight="SemiBold" />
                                     <TextBlock Text="Cart rows are saved in SQLite until checkout succeeds."
                                                Margin="0,6,0,14"
-                                               Foreground="#A3AEC2"
+                                               Foreground="{DynamicResource MutedTextBrush}"
                                                FontSize="12"
                                                TextWrapping="Wrap" />
                                 </StackPanel>
@@ -341,13 +428,13 @@
                                             <DataTemplate DataType="{x:Type models:FoodCartItem}">
                                                 <Border Padding="12"
                                                         Margin="0,0,0,10"
-                                                        Background="#F8FAFC"
+                                                        Background="{DynamicResource SurfaceMutedBrush}"
                                                         CornerRadius="12"
-                                                        BorderBrush="#EEF2FF"
+                                                        BorderBrush="{DynamicResource BorderBrush}"
                                                         BorderThickness="1">
                                                     <StackPanel>
                                                         <TextBlock Text="{Binding PackageName}"
-                                                                   Foreground="#2E3A59"
+                                                                   Foreground="{DynamicResource TextPrimaryBrush}"
                                                                    FontWeight="SemiBold"
                                                                    TextWrapping="Wrap" />
                                                         <Grid Margin="0,8,0,0">
@@ -356,11 +443,11 @@
                                                                 <ColumnDefinition Width="Auto" />
                                                             </Grid.ColumnDefinitions>
                                                             <TextBlock Text="{Binding UnitPriceDisplay}"
-                                                                       Foreground="#A3AEC2"
+                                                                       Foreground="{DynamicResource MutedTextBrush}"
                                                                        FontSize="12" />
                                                             <TextBlock Grid.Column="1"
                                                                        Text="{Binding SubtotalDisplay}"
-                                                                       Foreground="#2E3A59"
+                                                                       Foreground="{DynamicResource TextPrimaryBrush}"
                                                                        FontWeight="SemiBold" />
                                                         </Grid>
                                                         <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
@@ -374,7 +461,7 @@
                                                                        Width="36"
                                                                        TextAlignment="Center"
                                                                        VerticalAlignment="Center"
-                                                                       Foreground="#2E3A59"
+                                                                       Foreground="{DynamicResource TextPrimaryBrush}"
                                                                        FontWeight="SemiBold" />
                                                             <Button Content="+"
                                                                     Width="32"
@@ -403,9 +490,9 @@
             <TabItem Header="Food Orders / Cart">
                 <Border Margin="0,18,0,0"
                         Padding="20"
-                        Background="White"
+                        Background="{DynamicResource SurfaceBrush}"
                         CornerRadius="14"
-                        BorderBrush="#EEF2FF"
+                        BorderBrush="{DynamicResource BorderBrush}"
                         BorderThickness="1">
                     <Grid>
                         <Grid.RowDefinitions>
@@ -415,12 +502,12 @@
 
                         <StackPanel Margin="0,0,0,16">
                             <TextBlock Text="Food Orders"
-                                       Foreground="#172033"
+                                       Foreground="{DynamicResource TextPrimaryBrush}"
                                        FontSize="22"
                                        FontWeight="SemiBold" />
                             <TextBlock Text="Track guest food orders, received status, payment status, and order details."
                                        Margin="0,6,0,0"
-                                       Foreground="#A3AEC2"
+                                       Foreground="{DynamicResource MutedTextBrush}"
                                        FontSize="14" />
                         </StackPanel>
 
@@ -433,35 +520,35 @@
                                   GridLinesVisibility="None"
                                   RowHeaderWidth="0"
                                   BorderThickness="0"
-                                  Background="White"
-                                  Foreground="#2E3A59"
-                                  AlternatingRowBackground="#F8FAFC">
+                                  Background="{DynamicResource SurfaceBrush}"
+                                  Foreground="{DynamicResource TextPrimaryBrush}"
+                                  AlternatingRowBackground="{DynamicResource SurfaceMutedBrush}">
                             <DataGrid.Resources>
                                 <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#EEF2FF" />
-                                <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="#2E3A59" />
+                                <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="{DynamicResource PrimaryColor}" />
                                 <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="#EEF2FF" />
-                                <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="#2E3A59" />
+                                <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="{DynamicResource PrimaryColor}" />
                             </DataGrid.Resources>
                             <DataGrid.ColumnHeaderStyle>
                                 <Style TargetType="DataGridColumnHeader">
-                                    <Setter Property="Background" Value="#F8FAFC" />
-                                    <Setter Property="Foreground" Value="#A3AEC2" />
+                                    <Setter Property="Background" Value="{DynamicResource SurfaceMutedBrush}" />
+                                    <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
                                     <Setter Property="FontWeight" Value="SemiBold" />
                                     <Setter Property="Padding" Value="12" />
-                                    <Setter Property="BorderBrush" Value="#EEF2FF" />
+                                    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
                                     <Setter Property="BorderThickness" Value="0,0,0,1" />
                                 </Style>
                             </DataGrid.ColumnHeaderStyle>
                             <DataGrid.RowStyle>
                                 <Style TargetType="DataGridRow">
                                     <Setter Property="MinHeight" Value="44" />
-                                    <Setter Property="Background" Value="White" />
-                                    <Setter Property="BorderBrush" Value="#EEF2FF" />
+                                    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+                                    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
                                     <Setter Property="BorderThickness" Value="0,0,0,1" />
                                     <Style.Triggers>
                                         <Trigger Property="IsSelected" Value="True">
-                                            <Setter Property="Background" Value="#EEF2FF" />
-                                            <Setter Property="Foreground" Value="#2E3A59" />
+                                            <Setter Property="Background" Value="{DynamicResource PrimarySoftBrush}" />
+                                            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
                                         </Trigger>
                                     </Style.Triggers>
                                 </Style>
@@ -472,8 +559,8 @@
                                     <Setter Property="Padding" Value="12,0" />
                                     <Style.Triggers>
                                         <Trigger Property="IsSelected" Value="True">
-                                            <Setter Property="Background" Value="#EEF2FF" />
-                                            <Setter Property="Foreground" Value="#2E3A59" />
+                                            <Setter Property="Background" Value="{DynamicResource PrimarySoftBrush}" />
+                                            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
                                         </Trigger>
                                     </Style.Triggers>
                                 </Style>
@@ -542,36 +629,36 @@
             </Grid.Style>
             <Border Width="520"
                     Padding="24"
-                    Background="White"
+                    Background="{DynamicResource SurfaceBrush}"
                     CornerRadius="16"
-                    BorderBrush="#EEF2FF"
+                    BorderBrush="{DynamicResource BorderBrush}"
                     BorderThickness="1"
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center">
                 <StackPanel>
-                    <TextBlock Text="{Binding PackageFormTitle}" Foreground="#2E3A59" FontSize="22" FontWeight="SemiBold" />
-                    <TextBlock Text="Package Name" Margin="0,16,0,6" Foreground="#A3AEC2" FontSize="12" />
+                    <TextBlock Text="{Binding PackageFormTitle}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="22" FontWeight="SemiBold" />
+                    <TextBlock Text="Package Name" Margin="0,16,0,6" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" />
                     <TextBox Style="{StaticResource InputStyle}" Text="{Binding PackageName, UpdateSourceTrigger=PropertyChanged}" />
-                    <TextBlock Text="Description" Margin="0,12,0,6" Foreground="#A3AEC2" FontSize="12" />
-                    <TextBox MinHeight="66" Padding="10" TextWrapping="Wrap" AcceptsReturn="True" BorderBrush="#EEF2FF" BorderThickness="1" Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Text="Description" Margin="0,12,0,6" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" />
+                    <TextBox MinHeight="66" Padding="10" TextWrapping="Wrap" AcceptsReturn="True" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" />
                     <Grid Margin="0,12,0,0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Margin="0,0,8,0">
-                            <TextBlock Text="Price" Margin="0,0,0,6" Foreground="#A3AEC2" FontSize="12" />
+                            <TextBlock Text="Price" Margin="0,0,0,6" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" />
                             <TextBox Style="{StaticResource InputStyle}" Text="{Binding Price, UpdateSourceTrigger=PropertyChanged}" />
                         </StackPanel>
                         <StackPanel Grid.Column="1" Margin="8,0,0,0">
-                            <TextBlock Text="Good For Guests" Margin="0,0,0,6" Foreground="#A3AEC2" FontSize="12" />
+                            <TextBlock Text="Good For Guests" Margin="0,0,0,6" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" />
                             <TextBox Style="{StaticResource InputStyle}" Text="{Binding GoodForGuests, UpdateSourceTrigger=PropertyChanged}" />
                         </StackPanel>
                     </Grid>
-                    <TextBlock Text="Included Items" Margin="0,12,0,6" Foreground="#A3AEC2" FontSize="12" />
-                    <TextBox MinHeight="66" Padding="10" TextWrapping="Wrap" AcceptsReturn="True" BorderBrush="#EEF2FF" BorderThickness="1" Text="{Binding IncludedItems, UpdateSourceTrigger=PropertyChanged}" />
-                    <CheckBox Content="Active" Margin="0,12,0,0" Foreground="#2E3A59" IsChecked="{Binding IsActive}" />
-                    <TextBlock Text="{Binding ErrorMessage}" Margin="0,10,0,0" Foreground="#DC2626" FontSize="12" />
+                    <TextBlock Text="Included Items" Margin="0,12,0,6" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" />
+                    <TextBox MinHeight="66" Padding="10" TextWrapping="Wrap" AcceptsReturn="True" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Text="{Binding IncludedItems, UpdateSourceTrigger=PropertyChanged}" />
+                    <CheckBox Content="Active" Margin="0,12,0,0" Foreground="{DynamicResource TextPrimaryBrush}" IsChecked="{Binding IsActive}" />
+                    <TextBlock Text="{Binding ErrorMessage}" Margin="0,10,0,0" Foreground="{DynamicResource DangerBrush}" FontSize="12" />
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
                         <Button Content="Cancel" Command="{Binding CloseModalCommand}" Style="{StaticResource LightButtonStyle}" />
                         <Button Content="Save" Margin="10,0,0,0" Command="{Binding SavePackageCommand}" Style="{StaticResource PrimaryButtonStyle}" />
@@ -592,9 +679,9 @@
             </Grid.Style>
             <Border Width="560"
                     Padding="24"
-                    Background="White"
+                    Background="{DynamicResource SurfaceBrush}"
                     CornerRadius="16"
-                    BorderBrush="#EEF2FF"
+                    BorderBrush="{DynamicResource BorderBrush}"
                     BorderThickness="1"
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center">
@@ -605,10 +692,10 @@
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
                     <StackPanel>
-                        <TextBlock Text="Confirm Food Order" Foreground="#2E3A59" FontSize="22" FontWeight="SemiBold" />
-                        <TextBlock Text="Guest" Margin="0,16,0,6" Foreground="#A3AEC2" FontSize="12" />
+                        <TextBlock Text="Confirm Food Order" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="22" FontWeight="SemiBold" />
+                        <TextBlock Text="Guest" Margin="0,16,0,6" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" />
                         <ComboBox Style="{StaticResource ComboStyle}" ItemsSource="{Binding Guests}" SelectedItem="{Binding SelectedGuest}" DisplayMemberPath="FullName" />
-                        <TextBlock Text="Notes" Margin="0,12,0,6" Foreground="#A3AEC2" FontSize="12" />
+                        <TextBlock Text="Notes" Margin="0,12,0,6" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" />
                         <TextBox Style="{StaticResource InputStyle}" Text="{Binding OrderNotes, UpdateSourceTrigger=PropertyChanged}" />
                     </StackPanel>
                     <DataGrid Grid.Row="1"
@@ -620,7 +707,7 @@
                               HeadersVisibility="Column"
                               GridLinesVisibility="None"
                               RowHeaderWidth="0"
-                              BorderBrush="#EEF2FF"
+                              BorderBrush="{DynamicResource BorderBrush}"
                               BorderThickness="1">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Package" Binding="{Binding PackageName}" Width="*" />
@@ -630,8 +717,8 @@
                         </DataGrid.Columns>
                     </DataGrid>
                     <StackPanel Grid.Row="2">
-                        <TextBlock Text="{Binding CartTotal, StringFormat={}Total: {0}}" Margin="0,12,0,0" Foreground="#2E3A59" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Right" />
-                        <TextBlock Text="{Binding ErrorMessage}" Margin="0,8,0,0" Foreground="#DC2626" FontSize="12" />
+                        <TextBlock Text="{Binding CartTotal, StringFormat={}Total: {0}}" Margin="0,12,0,0" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                        <TextBlock Text="{Binding ErrorMessage}" Margin="0,8,0,0" Foreground="{DynamicResource DangerBrush}" FontSize="12" />
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
                             <Button Content="Cancel" Command="{Binding CloseModalCommand}" Style="{StaticResource LightButtonStyle}" />
                             <Button Content="Confirm Order" Margin="10,0,0,0" Command="{Binding ConfirmOrderCommand}" Style="{StaticResource SuccessButtonStyle}" />
@@ -651,12 +738,12 @@
                     </Style.Triggers>
                 </Style>
             </Grid.Style>
-            <Border Width="520" Padding="24" Background="White" CornerRadius="16" BorderBrush="#EEF2FF" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Border Width="520" Padding="24" Background="{DynamicResource SurfaceBrush}" CornerRadius="16" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center">
                 <StackPanel>
-                    <TextBlock Text="Food Order Details" Foreground="#2E3A59" FontSize="22" FontWeight="SemiBold" />
-                    <TextBlock Text="{Binding SelectedOrder.GuestName}" Margin="0,10,0,0" Foreground="#2E3A59" FontWeight="SemiBold" />
-                    <TextBlock Text="{Binding SelectedOrder.TotalAmountDisplay}" Margin="0,4,0,12" Foreground="#A3AEC2" />
-                    <DataGrid Height="260" ItemsSource="{Binding SelectedOrderItems}" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="None" RowHeaderWidth="0" BorderBrush="#EEF2FF" BorderThickness="1">
+                    <TextBlock Text="Food Order Details" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="22" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding SelectedOrder.GuestName}" Margin="0,10,0,0" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding SelectedOrder.TotalAmountDisplay}" Margin="0,4,0,12" Foreground="{DynamicResource MutedTextBrush}" />
+                    <DataGrid Height="260" ItemsSource="{Binding SelectedOrderItems}" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="None" RowHeaderWidth="0" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Package" Binding="{Binding PackageName}" Width="*" />
                             <DataGridTextColumn Header="Qty" Binding="{Binding Quantity}" Width="60" />
@@ -681,19 +768,19 @@
                     </Style.Triggers>
                 </Style>
             </Grid.Style>
-            <Border Width="430" Padding="24" Background="White" CornerRadius="16" BorderBrush="#EEF2FF" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Border Width="430" Padding="24" Background="{DynamicResource SurfaceBrush}" CornerRadius="16" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center">
                 <StackPanel>
-                    <TextBlock Text="Add Food Payment" Foreground="#2E3A59" FontSize="22" FontWeight="SemiBold" />
-                    <TextBlock Text="{Binding SelectedOrder.GuestName}" Margin="0,10,0,0" Foreground="#A3AEC2" />
-                    <TextBlock Text="Amount" Margin="0,16,0,6" Foreground="#A3AEC2" FontSize="12" />
+                    <TextBlock Text="Add Food Payment" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="22" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding SelectedOrder.GuestName}" Margin="0,10,0,0" Foreground="{DynamicResource MutedTextBrush}" />
+                    <TextBlock Text="Amount" Margin="0,16,0,6" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" />
                     <TextBox Style="{StaticResource InputStyle}" Text="{Binding PaymentAmount, UpdateSourceTrigger=PropertyChanged}" />
-                    <TextBlock Text="Payment Method" Margin="0,12,0,6" Foreground="#A3AEC2" FontSize="12" />
+                    <TextBlock Text="Payment Method" Margin="0,12,0,6" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" />
                     <ComboBox Style="{StaticResource ComboStyle}" ItemsSource="{Binding PaymentMethods}" SelectedItem="{Binding PaymentMethod}" />
-                    <TextBlock Text="Reference Number" Margin="0,12,0,6" Foreground="#A3AEC2" FontSize="12" />
+                    <TextBlock Text="Reference Number" Margin="0,12,0,6" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" />
                     <TextBox Style="{StaticResource InputStyle}" Text="{Binding PaymentReferenceNumber, UpdateSourceTrigger=PropertyChanged}" />
-                    <TextBlock Text="Notes" Margin="0,12,0,6" Foreground="#A3AEC2" FontSize="12" />
+                    <TextBlock Text="Notes" Margin="0,12,0,6" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" />
                     <TextBox Style="{StaticResource InputStyle}" Text="{Binding PaymentNotes, UpdateSourceTrigger=PropertyChanged}" />
-                    <TextBlock Text="{Binding ErrorMessage}" Margin="0,10,0,0" Foreground="#DC2626" FontSize="12" />
+                    <TextBlock Text="{Binding ErrorMessage}" Margin="0,10,0,0" Foreground="{DynamicResource DangerBrush}" FontSize="12" />
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
                         <Button Content="Cancel" Command="{Binding CloseModalCommand}" Style="{StaticResource LightButtonStyle}" />
                         <Button Content="Save Payment" Margin="10,0,0,0" Command="{Binding SavePaymentCommand}" Style="{StaticResource PrimaryButtonStyle}" />
@@ -712,11 +799,11 @@
                     </Style.Triggers>
                 </Style>
             </Grid.Style>
-            <Border Width="390" Padding="24" Background="White" CornerRadius="16" BorderBrush="#EEF2FF" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Border Width="390" Padding="24" Background="{DynamicResource SurfaceBrush}" CornerRadius="16" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center">
                 <StackPanel>
-                    <TextBlock Text="Delete Food Package" Foreground="#2E3A59" FontSize="22" FontWeight="SemiBold" />
-                    <TextBlock Text="Delete this package from the package list?" Margin="0,10,0,0" Foreground="#A3AEC2" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding SelectedPackage.PackageName}" Margin="0,8,0,0" Foreground="#2E3A59" FontWeight="SemiBold" />
+                    <TextBlock Text="Delete Food Package" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="22" FontWeight="SemiBold" />
+                    <TextBlock Text="Delete this package from the package list?" Margin="0,10,0,0" Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding SelectedPackage.PackageName}" Margin="0,8,0,0" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" />
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
                         <Button Content="Cancel" Command="{Binding CloseModalCommand}" Style="{StaticResource LightButtonStyle}" />
                         <Button Content="Delete" Margin="10,0,0,0" Command="{Binding ConfirmDeletePackageCommand}" Style="{StaticResource DangerButtonStyle}" />
@@ -735,11 +822,11 @@
                     </Style.Triggers>
                 </Style>
             </Grid.Style>
-            <Border Width="390" Padding="24" Background="White" CornerRadius="16" BorderBrush="#EEF2FF" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Border Width="390" Padding="24" Background="{DynamicResource SurfaceBrush}" CornerRadius="16" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center">
                 <StackPanel>
-                    <TextBlock Text="Delete Food Order" Foreground="#2E3A59" FontSize="22" FontWeight="SemiBold" />
-                    <TextBlock Text="Delete this food order and its saved payment records?" Margin="0,10,0,0" Foreground="#A3AEC2" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding SelectedOrder.GuestName}" Margin="0,8,0,0" Foreground="#2E3A59" FontWeight="SemiBold" />
+                    <TextBlock Text="Delete Food Order" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="22" FontWeight="SemiBold" />
+                    <TextBlock Text="Delete this food order and its saved payment records?" Margin="0,10,0,0" Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding SelectedOrder.GuestName}" Margin="0,8,0,0" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" />
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
                         <Button Content="Cancel" Command="{Binding CloseModalCommand}" Style="{StaticResource LightButtonStyle}" />
                         <Button Content="Delete" Margin="10,0,0,0" Command="{Binding ConfirmDeleteOrderCommand}" Style="{StaticResource DangerButtonStyle}" />

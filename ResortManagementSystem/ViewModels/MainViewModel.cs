@@ -15,49 +15,32 @@ public partial class MainViewModel : ObservableObject
 
     public event Action? LogoutRequested;
 
-    [ObservableProperty]
-    private string currentPageTitle = "Dashboard";
+    [ObservableProperty] private string currentPageTitle = "Dashboard";
+    [ObservableProperty] private string selectedMenu = "Dashboard";
+    [ObservableProperty] private object currentView = new DashboardView();
+    [ObservableProperty] private string adminName = "Admin";
+    [ObservableProperty] private string adminRole = "Administrator";
+    [ObservableProperty] private string currentUsername = "Admin";
+    [ObservableProperty] private string currentUserRole = "Administrator";
+    [ObservableProperty] private string currentUserProfileImagePath = string.Empty;
+    [ObservableProperty] private string currentUserInitials = "A";
+    [ObservableProperty] private bool hasCurrentUserImage;
+    [ObservableProperty] private string appLogoPath = string.Empty;
+    [ObservableProperty] private bool hasAppLogo;
+    [ObservableProperty] private bool isDarkMode;
 
-    [ObservableProperty]
-    private string selectedMenu = "Dashboard";
-
-    [ObservableProperty]
-    private object currentView = new DashboardView();
-
-    [ObservableProperty]
-    private string adminName = "Admin";
-
-    [ObservableProperty]
-    private string adminRole = "Administrator";
-
-    [ObservableProperty]
-    private string currentUsername = "Admin";
-
-    [ObservableProperty]
-    private string currentUserRole = "Administrator";
-
-    [ObservableProperty]
-    private string currentUserProfileImagePath = string.Empty;
-
-    [ObservableProperty]
-    private string currentUserInitials = "A";
-
-    [ObservableProperty]
-    private bool hasCurrentUserImage;
-
-    [ObservableProperty]
-    private string appLogoPath = string.Empty;
-
-    [ObservableProperty]
-    private bool hasAppLogo;
+    public string ThemeToggleText => IsDarkMode ? "Light mode" : "Dark mode";
+    public string ThemeToggleIcon => IsDarkMode ? "☀" : "☾";
 
     public MainViewModel()
     {
+        InitializeThemeState();
         LoadAppLogo();
     }
 
     public MainViewModel(User? currentUser)
     {
+        InitializeThemeState();
         LoadAppLogo();
 
         if (currentUser is null)
@@ -67,6 +50,18 @@ public partial class MainViewModel : ObservableObject
 
         _currentUserId = currentUser.Id;
         ApplyCurrentUser(currentUser);
+    }
+
+    partial void OnIsDarkModeChanged(bool value)
+    {
+        OnPropertyChanged(nameof(ThemeToggleText));
+        OnPropertyChanged(nameof(ThemeToggleIcon));
+    }
+
+    [RelayCommand]
+    private void ToggleTheme()
+    {
+        IsDarkMode = ThemeService.Toggle();
     }
 
     [RelayCommand]
@@ -137,6 +132,11 @@ public partial class MainViewModel : ObservableObject
     private void Logout()
     {
         LogoutRequested?.Invoke();
+    }
+
+    private void InitializeThemeState()
+    {
+        IsDarkMode = ThemeService.IsDarkMode;
     }
 
     private void RefreshCurrentUser()

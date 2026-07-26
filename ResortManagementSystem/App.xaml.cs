@@ -12,6 +12,7 @@ public partial class App : Application
 
         DatabaseService databaseService = new();
         databaseService.InitializeDatabase();
+        ThemeService.Initialize();
 
         LoginWindow loginWindow = new();
         loginWindow.Show();

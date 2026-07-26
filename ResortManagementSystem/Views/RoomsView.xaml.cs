@@ -1,6 +1,10 @@
 using System.Windows;
 using System.Windows.Controls;
 using Microsoft.Win32;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Media;
+using ResortManagementSystem.Models;
 using ResortManagementSystem.Services;
 using ResortManagementSystem.ViewModels;
 
@@ -38,5 +42,42 @@ public partial class RoomsView : UserControl
 
         string copiedImagePath = _roomImageService.SaveRoomImage(dialog.FileName);
         viewModel.SetRoomImage(copiedImagePath);
+    }
+
+    // ROOM_CLICK_OCCUPANCY_PATCH_V1
+    private void RoomCard_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (e.OriginalSource is not DependencyObject source)
+        {
+            return;
+        }
+
+        // Do not open the occupancy modal when Edit/Delete/other buttons are clicked.
+        DependencyObject? current = source;
+        while (current is not null)
+        {
+            if (current is ButtonBase)
+            {
+                return;
+            }
+
+            current = VisualTreeHelper.GetParent(current);
+        }
+
+        if (sender is not Border card || card.DataContext is not Room room)
+        {
+            return;
+        }
+
+        if (DataContext is not RoomsViewModel viewModel)
+        {
+            return;
+        }
+
+        if (viewModel.OpenOccupancyCommand.CanExecute(room))
+        {
+            viewModel.OpenOccupancyCommand.Execute(room);
+            e.Handled = true;
+        }
     }
 }

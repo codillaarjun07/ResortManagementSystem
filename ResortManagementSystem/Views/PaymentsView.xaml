@@ -3,67 +3,91 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:models="clr-namespace:ResortManagementSystem.Models">
     <UserControl.Resources>
-        <Style x:Key="PrimaryButtonStyle" TargetType="Button">
-            <Setter Property="Height" Value="38" />
-            <Setter Property="Padding" Value="18,0" />
-            <Setter Property="Background" Value="#2E3A59" />
-            <Setter Property="Foreground" Value="White" />
-            <Setter Property="BorderBrush" Value="#2E3A59" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Cursor" Value="Hand" />
+        <Style x:Key="PrimaryButtonStyle"
+               TargetType="Button"
+               BasedOn="{StaticResource ButtonBaseStyle}">
+            <Setter Property="Height" Value="40" />
+            <Setter Property="MinWidth" Value="104" />
+            <Setter Property="Padding" Value="17,0" />
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="Foreground" Value="#05232B" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Bold" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}"
+                        <Border x:Name="ButtonBorder"
+                                Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
                                 CornerRadius="10"
                                 Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center"
-                                              VerticalAlignment="Center" />
+                                              VerticalAlignment="Center"
+                                              RecognizesAccessKey="True"
+                                              TextElement.Foreground="{TemplateBinding Foreground}" />
                         </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.88" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.72" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.45" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
         </Style>
 
-        <Style x:Key="LightButtonStyle" TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
-            <Setter Property="Background" Value="White" />
-            <Setter Property="Foreground" Value="#2E3A59" />
-            <Setter Property="BorderBrush" Value="#EEF2FF" />
+        <Style x:Key="LightButtonStyle"
+               TargetType="Button"
+               BasedOn="{StaticResource PrimaryButtonStyle}">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource InputBorderBrush}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
 
-        <Style x:Key="DangerButtonStyle" TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
-            <Setter Property="Background" Value="#B42318" />
-            <Setter Property="BorderBrush" Value="#B42318" />
+        <Style x:Key="DangerButtonStyle"
+               TargetType="Button"
+               BasedOn="{StaticResource PrimaryButtonStyle}">
+            <Setter Property="Background" Value="{DynamicResource DangerBrush}" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
         </Style>
 
-        <Style x:Key="InputStyle" TargetType="TextBox">
-            <Setter Property="Height" Value="38" />
-            <Setter Property="Padding" Value="10,0" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
-            <Setter Property="BorderBrush" Value="#EEF2FF" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="Foreground" Value="#2E3A59" />
-            <Setter Property="Background" Value="White" />
+        <Style x:Key="InputStyle"
+               TargetType="TextBox"
+               BasedOn="{StaticResource TextInputBaseStyle}">
+            <Setter Property="Height" Value="42" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Background" Value="{DynamicResource InputBackgroundBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource InputForegroundBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource InputBorderBrush}" />
         </Style>
 
-        <Style x:Key="ComboStyle" TargetType="ComboBox">
-            <Setter Property="Height" Value="38" />
-            <Setter Property="Padding" Value="8,0" />
-            <Setter Property="BorderBrush" Value="#EEF2FF" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="Foreground" Value="#2E3A59" />
-            <Setter Property="Background" Value="White" />
+        <Style x:Key="ComboStyle"
+               TargetType="ComboBox"
+               BasedOn="{StaticResource ReadableComboBoxStyle}">
+            <Setter Property="Height" Value="42" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Background" Value="{DynamicResource InputBackgroundBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource InputForegroundBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource InputBorderBrush}" />
         </Style>
 
         <Style x:Key="DatePickerStyle" TargetType="DatePicker">
-            <Setter Property="Height" Value="38" />
-            <Setter Property="BorderBrush" Value="#EEF2FF" />
+            <Setter Property="Height" Value="42" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Background" Value="{DynamicResource InputBackgroundBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource InputForegroundBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource InputBorderBrush}" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="Foreground" Value="#2E3A59" />
-            <Setter Property="Background" Value="White" />
         </Style>
 
         <Style x:Key="ModalOverlayStyle" TargetType="Grid">
@@ -74,15 +98,15 @@
 
     <Grid>
         <Border Padding="24"
-                Background="White"
+                Background="{DynamicResource SurfaceBrush}"
                 CornerRadius="14"
-                BorderBrush="#EEF2FF"
+                BorderBrush="{DynamicResource BorderBrush}"
                 BorderThickness="1">
             <Border.Effect>
                 <DropShadowEffect BlurRadius="18"
                                   ShadowDepth="2"
                                   Opacity="0.08"
-                                  Color="#2E3A59" />
+                                  Color="{DynamicResource PrimaryColor}" />
             </Border.Effect>
 
             <Grid>
@@ -100,12 +124,12 @@
 
                     <StackPanel>
                         <TextBlock Text="Payments"
-                                   Foreground="#2E3A59"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
                                    FontSize="22"
                                    FontWeight="SemiBold" />
                         <TextBlock Text="Track reservation payments, methods, references, and notes."
                                    Margin="0,6,0,0"
-                                   Foreground="#A3AEC2"
+                                   Foreground="{DynamicResource MutedTextBrush}"
                                    FontSize="14" />
                     </StackPanel>
 
@@ -123,7 +147,7 @@
 
                     <StackPanel Grid.Column="0">
                         <TextBlock Text="Search"
-                                   Foreground="#A3AEC2"
+                                   Foreground="{DynamicResource MutedTextBrush}"
                                    FontSize="12" />
                         <TextBox Margin="0,6,16,0"
                                  Style="{StaticResource InputStyle}"
@@ -132,7 +156,7 @@
 
                     <StackPanel Grid.Column="1">
                         <TextBlock Text="Payment Method"
-                                   Foreground="#A3AEC2"
+                                   Foreground="{DynamicResource MutedTextBrush}"
                                    FontSize="12" />
                         <ComboBox Margin="0,6,0,0"
                                   Style="{StaticResource ComboStyle}"
@@ -151,37 +175,37 @@
                           GridLinesVisibility="None"
                           RowHeaderWidth="0"
                           BorderThickness="0"
-                          Background="White"
-                          Foreground="#2E3A59"
-                          AlternatingRowBackground="#F8FAFC"
+                          Background="{DynamicResource SurfaceBrush}"
+                          Foreground="{DynamicResource TextPrimaryBrush}"
+                          AlternatingRowBackground="{DynamicResource SurfaceMutedBrush}"
                           SelectionMode="Single"
                           SelectionUnit="FullRow">
                     <DataGrid.Resources>
                         <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#EEF2FF" />
-                        <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="#2E3A59" />
+                        <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="{DynamicResource PrimaryColor}" />
                         <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="#EEF2FF" />
-                        <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="#2E3A59" />
+                        <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="{DynamicResource PrimaryColor}" />
                     </DataGrid.Resources>
                     <DataGrid.ColumnHeaderStyle>
                         <Style TargetType="DataGridColumnHeader">
-                            <Setter Property="Background" Value="#F8FAFC" />
-                            <Setter Property="Foreground" Value="#A3AEC2" />
+                            <Setter Property="Background" Value="{DynamicResource SurfaceMutedBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
                             <Setter Property="FontWeight" Value="SemiBold" />
                             <Setter Property="Padding" Value="12" />
-                            <Setter Property="BorderBrush" Value="#EEF2FF" />
+                            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
                             <Setter Property="BorderThickness" Value="0,0,0,1" />
                         </Style>
                     </DataGrid.ColumnHeaderStyle>
                     <DataGrid.RowStyle>
                         <Style TargetType="DataGridRow">
                             <Setter Property="MinHeight" Value="44" />
-                            <Setter Property="Background" Value="White" />
-                            <Setter Property="BorderBrush" Value="#EEF2FF" />
+                            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+                            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
                             <Setter Property="BorderThickness" Value="0,0,0,1" />
                             <Style.Triggers>
                                 <Trigger Property="IsSelected" Value="True">
-                                    <Setter Property="Background" Value="#EEF2FF" />
-                                    <Setter Property="Foreground" Value="#2E3A59" />
+                                    <Setter Property="Background" Value="{DynamicResource PrimarySoftBrush}" />
+                                    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
                                 </Trigger>
                             </Style.Triggers>
                         </Style>
@@ -192,8 +216,8 @@
                             <Setter Property="Padding" Value="12,0" />
                             <Style.Triggers>
                                 <Trigger Property="IsSelected" Value="True">
-                                    <Setter Property="Background" Value="#EEF2FF" />
-                                    <Setter Property="Foreground" Value="#2E3A59" />
+                                    <Setter Property="Background" Value="{DynamicResource PrimarySoftBrush}" />
+                                    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
                                 </Trigger>
                             </Style.Triggers>
                         </Style>
@@ -207,20 +231,26 @@
                         <DataGridTextColumn Header="Date" Binding="{Binding PaymentDate, StringFormat={}{0:MMM dd, yyyy}}" Width="120" />
                         <DataGridTextColumn Header="Method" Binding="{Binding PaymentMethod}" Width="110" />
                         <DataGridTextColumn Header="Reference" Binding="{Binding ReferenceNumber}" Width="130" />
-                        <DataGridTemplateColumn Header="Actions" Width="170">
+                        <DataGridTemplateColumn Header="Actions" Width="220">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate DataType="{x:Type models:Payment}">
-                                    <StackPanel Orientation="Horizontal">
+                                    <StackPanel Orientation="Horizontal"
+                                                HorizontalAlignment="Left"
+                                                VerticalAlignment="Center">
                                         <Button Content="Edit"
-                                                Margin="0,0,8,0"
-                                                Height="30"
-                                                Padding="12,0"
+                                                Width="88"
+                                                MinWidth="0"
+                                                Height="34"
+                                                Padding="0"
                                                 Command="{Binding DataContext.EditPaymentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                 CommandParameter="{Binding}"
                                                 Style="{StaticResource LightButtonStyle}" />
                                         <Button Content="Delete"
-                                                Height="30"
-                                                Padding="12,0"
+                                                Width="88"
+                                                MinWidth="0"
+                                                Height="34"
+                                                Padding="0"
+                                                Margin="8,0,0,0"
                                                 Command="{Binding DataContext.DeletePaymentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                 CommandParameter="{Binding}"
                                                 Style="{StaticResource DangerButtonStyle}" />
@@ -246,9 +276,9 @@
 
             <Border Width="560"
                     Padding="24"
-                    Background="White"
+                    Background="{DynamicResource SurfaceBrush}"
                     CornerRadius="16"
-                    BorderBrush="#EEF2FF"
+                    BorderBrush="{DynamicResource BorderBrush}"
                     BorderThickness="1"
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center">
@@ -256,16 +286,16 @@
                     <DropShadowEffect BlurRadius="24"
                                       ShadowDepth="4"
                                       Opacity="0.20"
-                                      Color="#2E3A59" />
+                                      Color="{DynamicResource PrimaryColor}" />
                 </Border.Effect>
 
                 <StackPanel>
                     <TextBlock Text="{Binding FormTitle}"
-                               Foreground="#2E3A59"
+                               Foreground="{DynamicResource TextPrimaryBrush}"
                                FontSize="22"
                                FontWeight="SemiBold" />
 
-                    <TextBlock Text="Reservation" Margin="0,18,0,6" Foreground="#A3AEC2" FontSize="12" />
+                    <TextBlock Text="Reservation" Margin="0,18,0,6" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" />
                     <ComboBox Style="{StaticResource ComboStyle}"
                               ItemsSource="{Binding Reservations}"
                               DisplayMemberPath="DisplayName"
@@ -278,13 +308,13 @@
                         </Grid.ColumnDefinitions>
 
                         <StackPanel Grid.Column="0" Margin="0,0,8,0">
-                            <TextBlock Text="Amount" Margin="0,0,0,6" Foreground="#A3AEC2" FontSize="12" />
+                            <TextBlock Text="Amount" Margin="0,0,0,6" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" />
                             <TextBox Style="{StaticResource InputStyle}"
                                      Text="{Binding Amount, UpdateSourceTrigger=PropertyChanged}" />
                         </StackPanel>
 
                         <StackPanel Grid.Column="1" Margin="8,0,0,0">
-                            <TextBlock Text="Payment Date" Margin="0,0,0,6" Foreground="#A3AEC2" FontSize="12" />
+                            <TextBlock Text="Payment Date" Margin="0,0,0,6" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" />
                             <DatePicker Style="{StaticResource DatePickerStyle}"
                                         SelectedDate="{Binding PaymentDate, UpdateSourceTrigger=PropertyChanged}" />
                         </StackPanel>
@@ -297,31 +327,31 @@
                         </Grid.ColumnDefinitions>
 
                         <StackPanel Grid.Column="0" Margin="0,0,8,0">
-                            <TextBlock Text="Payment Method" Margin="0,0,0,6" Foreground="#A3AEC2" FontSize="12" />
+                            <TextBlock Text="Payment Method" Margin="0,0,0,6" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" />
                             <ComboBox Style="{StaticResource ComboStyle}"
                                       ItemsSource="{Binding PaymentMethods}"
                                       SelectedItem="{Binding PaymentMethod}" />
                         </StackPanel>
 
                         <StackPanel Grid.Column="1" Margin="8,0,0,0">
-                            <TextBlock Text="Reference Number" Margin="0,0,0,6" Foreground="#A3AEC2" FontSize="12" />
+                            <TextBlock Text="Reference Number" Margin="0,0,0,6" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" />
                             <TextBox Style="{StaticResource InputStyle}"
                                      Text="{Binding ReferenceNumber, UpdateSourceTrigger=PropertyChanged}" />
                         </StackPanel>
                     </Grid>
 
-                    <TextBlock Text="Notes" Margin="0,12,0,6" Foreground="#A3AEC2" FontSize="12" />
+                    <TextBlock Text="Notes" Margin="0,12,0,6" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" />
                     <TextBox MinHeight="72"
                              Padding="10"
                              TextWrapping="Wrap"
                              AcceptsReturn="True"
-                             BorderBrush="#EEF2FF"
+                             BorderBrush="{DynamicResource BorderBrush}"
                              BorderThickness="1"
                              Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}" />
 
                     <TextBlock Text="{Binding ErrorMessage}"
                                Margin="0,10,0,0"
-                               Foreground="#B42318"
+                               Foreground="{DynamicResource DangerDarkBrush}"
                                FontSize="12" />
 
                     <StackPanel Orientation="Horizontal"
@@ -352,23 +382,23 @@
 
             <Border Width="380"
                     Padding="24"
-                    Background="White"
+                    Background="{DynamicResource SurfaceBrush}"
                     CornerRadius="16"
-                    BorderBrush="#EEF2FF"
+                    BorderBrush="{DynamicResource BorderBrush}"
                     BorderThickness="1"
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center">
                 <StackPanel>
                     <TextBlock Text="Delete Payment"
-                               Foreground="#2E3A59"
+                               Foreground="{DynamicResource TextPrimaryBrush}"
                                FontSize="22"
                                FontWeight="SemiBold" />
                     <TextBlock Margin="0,10,0,0"
                                Text="Are you sure you want to delete this payment?"
-                               Foreground="#A3AEC2"
+                               Foreground="{DynamicResource MutedTextBrush}"
                                TextWrapping="Wrap" />
                     <TextBlock Margin="0,8,0,0"
-                               Foreground="#2E3A59"
+                               Foreground="{DynamicResource TextPrimaryBrush}"
                                FontWeight="SemiBold">
                         <TextBlock.Text>
                             <MultiBinding StringFormat="{}{0} - {1:N2}">

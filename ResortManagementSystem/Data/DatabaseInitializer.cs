@@ -204,6 +204,8 @@ public class DatabaseInitializer
         AddColumnIfMissing(connection, "Reservations", "Nights", "INTEGER NOT NULL DEFAULT 1");
         AddColumnIfMissing(connection, "Reservations", "TotalAmount", "REAL NOT NULL DEFAULT 0");
         AddColumnIfMissing(connection, "Reservations", "Notes", "TEXT NOT NULL DEFAULT ''");
+        AddColumnIfMissing(connection, "Reservations", "CheckInTime", "TEXT NOT NULL DEFAULT '14:00'");
+        AddColumnIfMissing(connection, "Reservations", "CheckOutTime", "TEXT NOT NULL DEFAULT '12:00'");
     }
 
     private static void EnsurePaymentsColumns(SqliteConnection connection)
