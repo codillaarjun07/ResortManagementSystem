@@ -1,4 +1,4 @@
-using Microsoft.Data.Sqlite;
+using ResortManagementSystem.DataAccess;
 using ResortManagementSystem.Models;
 
 namespace ResortManagementSystem.Services;
@@ -17,10 +17,10 @@ public class FoodPackageRepository
     {
         List<FoodPackage> foodPackages = [];
 
-        using SqliteConnection connection = new(_connectionString);
+        using AppDbConnection connection = new(_connectionString);
         connection.Open();
 
-        using SqliteCommand command = connection.CreateCommand();
+        using AppDbCommand command = connection.CreateCommand();
         command.CommandText =
             """
             SELECT Id, PackageName, Price, Description, IncludedItems, GoodForGuests, IsActive
@@ -37,7 +37,7 @@ public class FoodPackageRepository
         command.Parameters.AddWithValue("$searchText", searchText.Trim());
         command.Parameters.AddWithValue("$statusFilter", statusFilter);
 
-        using SqliteDataReader reader = command.ExecuteReader();
+        using AppDbDataReader reader = command.ExecuteReader();
         while (reader.Read())
         {
             foodPackages.Add(new FoodPackage
@@ -57,10 +57,10 @@ public class FoodPackageRepository
 
     public void AddFoodPackage(FoodPackage foodPackage)
     {
-        using SqliteConnection connection = new(_connectionString);
+        using AppDbConnection connection = new(_connectionString);
         connection.Open();
 
-        using SqliteCommand command = connection.CreateCommand();
+        using AppDbCommand command = connection.CreateCommand();
         command.CommandText =
             """
             INSERT INTO FoodPackages (PackageName, Price, Description, IncludedItems, GoodForGuests, IsActive)
@@ -72,10 +72,10 @@ public class FoodPackageRepository
 
     public void UpdateFoodPackage(FoodPackage foodPackage)
     {
-        using SqliteConnection connection = new(_connectionString);
+        using AppDbConnection connection = new(_connectionString);
         connection.Open();
 
-        using SqliteCommand command = connection.CreateCommand();
+        using AppDbCommand command = connection.CreateCommand();
         command.CommandText =
             """
             UPDATE FoodPackages
@@ -94,16 +94,16 @@ public class FoodPackageRepository
 
     public void DeleteFoodPackage(int id)
     {
-        using SqliteConnection connection = new(_connectionString);
+        using AppDbConnection connection = new(_connectionString);
         connection.Open();
 
-        using SqliteCommand command = connection.CreateCommand();
+        using AppDbCommand command = connection.CreateCommand();
         command.CommandText = "DELETE FROM FoodPackages WHERE Id = $id;";
         command.Parameters.AddWithValue("$id", id);
         command.ExecuteNonQuery();
     }
 
-    private static void AddFoodPackageParameters(SqliteCommand command, FoodPackage foodPackage)
+    private static void AddFoodPackageParameters(AppDbCommand command, FoodPackage foodPackage)
     {
         command.Parameters.AddWithValue("$packageName", foodPackage.PackageName.Trim());
         command.Parameters.AddWithValue("$price", foodPackage.Price);

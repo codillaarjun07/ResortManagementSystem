@@ -311,7 +311,7 @@
                                    Foreground="{DynamicResource OnPrimaryBrush}"
                                    FontSize="12"
                                    FontWeight="SemiBold" />
-                        <TextBlock Text="SQLite data is stored on this device."
+                        <TextBlock Text="Local data is stored on this device."
                                    Margin="0,4,0,0"
                                    Foreground="{DynamicResource OnPrimaryMutedBrush}"
                                    FontSize="10"

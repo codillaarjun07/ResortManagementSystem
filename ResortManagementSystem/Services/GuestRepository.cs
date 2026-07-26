@@ -1,4 +1,4 @@
-using Microsoft.Data.Sqlite;
+using ResortManagementSystem.DataAccess;
 using ResortManagementSystem.Models;
 
 namespace ResortManagementSystem.Services;
@@ -17,10 +17,10 @@ public class GuestRepository
     {
         List<Guest> guests = [];
 
-        using SqliteConnection connection = new(_connectionString);
+        using AppDbConnection connection = new(_connectionString);
         connection.Open();
 
-        using SqliteCommand command = connection.CreateCommand();
+        using AppDbCommand command = connection.CreateCommand();
         command.CommandText =
             """
             SELECT
@@ -39,7 +39,7 @@ public class GuestRepository
             ORDER BY LastName, FirstName;
             """;
 
-        using SqliteDataReader reader = command.ExecuteReader();
+        using AppDbDataReader reader = command.ExecuteReader();
         while (reader.Read())
         {
             string firstName = reader.GetString(1);
@@ -79,10 +79,10 @@ public class GuestRepository
 
     public void AddGuest(Guest guest)
     {
-        using SqliteConnection connection = new(_connectionString);
+        using AppDbConnection connection = new(_connectionString);
         connection.Open();
 
-        using SqliteCommand command = connection.CreateCommand();
+        using AppDbCommand command = connection.CreateCommand();
         command.CommandText =
             """
             INSERT INTO Guests (
@@ -114,10 +114,10 @@ public class GuestRepository
 
     public void UpdateGuest(Guest guest)
     {
-        using SqliteConnection connection = new(_connectionString);
+        using AppDbConnection connection = new(_connectionString);
         connection.Open();
 
-        using SqliteCommand command = connection.CreateCommand();
+        using AppDbCommand command = connection.CreateCommand();
         command.CommandText =
             """
             UPDATE Guests
@@ -140,16 +140,16 @@ public class GuestRepository
 
     public void DeleteGuest(int id)
     {
-        using SqliteConnection connection = new(_connectionString);
+        using AppDbConnection connection = new(_connectionString);
         connection.Open();
 
-        using SqliteCommand command = connection.CreateCommand();
+        using AppDbCommand command = connection.CreateCommand();
         command.CommandText = "DELETE FROM Guests WHERE Id = $id;";
         command.Parameters.AddWithValue("$id", id);
         command.ExecuteNonQuery();
     }
 
-    private static void AddGuestParameters(SqliteCommand command, Guest guest)
+    private static void AddGuestParameters(AppDbCommand command, Guest guest)
     {
         string firstName = guest.FirstName.Trim();
         string lastName = guest.LastName.Trim();

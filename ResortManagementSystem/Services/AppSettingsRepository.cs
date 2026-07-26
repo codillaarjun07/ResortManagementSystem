@@ -10,7 +10,7 @@ public class AppSettingsRepository
     public AppSettingsRepository()
     {
         DatabaseService databaseService = new();
-        _connectionString = databaseService.ConnectionString;
+        _connectionString = databaseService.LocalConnectionString;
     }
 
     public string GetSetting(string key)

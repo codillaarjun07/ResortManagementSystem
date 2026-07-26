@@ -1,4 +1,4 @@
-using Microsoft.Data.Sqlite;
+using ResortManagementSystem.DataAccess;
 using ResortManagementSystem.Models;
 
 namespace ResortManagementSystem.Services;
@@ -17,10 +17,10 @@ public class PaymentRepository
     {
         List<Payment> payments = [];
 
-        using SqliteConnection connection = new(_connectionString);
+        using AppDbConnection connection = new(_connectionString);
         connection.Open();
 
-        using SqliteCommand command = connection.CreateCommand();
+        using AppDbCommand command = connection.CreateCommand();
         command.CommandText =
             """
             SELECT
@@ -41,7 +41,7 @@ public class PaymentRepository
             ORDER BY p.PaymentDate DESC, p.Id DESC;
             """;
 
-        using SqliteDataReader reader = command.ExecuteReader();
+        using AppDbDataReader reader = command.ExecuteReader();
         while (reader.Read())
         {
             string guestName = reader.GetString(2);
@@ -66,10 +66,10 @@ public class PaymentRepository
 
     public void AddPayment(Payment payment)
     {
-        using SqliteConnection connection = new(_connectionString);
+        using AppDbConnection connection = new(_connectionString);
         connection.Open();
 
-        using SqliteCommand command = connection.CreateCommand();
+        using AppDbCommand command = connection.CreateCommand();
         command.CommandText =
             """
             INSERT INTO Payments (
@@ -93,10 +93,10 @@ public class PaymentRepository
 
     public void UpdatePayment(Payment payment)
     {
-        using SqliteConnection connection = new(_connectionString);
+        using AppDbConnection connection = new(_connectionString);
         connection.Open();
 
-        using SqliteCommand command = connection.CreateCommand();
+        using AppDbCommand command = connection.CreateCommand();
         command.CommandText =
             """
             UPDATE Payments
@@ -115,10 +115,10 @@ public class PaymentRepository
 
     public void DeletePayment(int id)
     {
-        using SqliteConnection connection = new(_connectionString);
+        using AppDbConnection connection = new(_connectionString);
         connection.Open();
 
-        using SqliteCommand command = connection.CreateCommand();
+        using AppDbCommand command = connection.CreateCommand();
         command.CommandText = "DELETE FROM Payments WHERE Id = $id;";
         command.Parameters.AddWithValue("$id", id);
         command.ExecuteNonQuery();
@@ -128,10 +128,10 @@ public class PaymentRepository
     {
         List<ReservationPaymentOption> reservations = [];
 
-        using SqliteConnection connection = new(_connectionString);
+        using AppDbConnection connection = new(_connectionString);
         connection.Open();
 
-        using SqliteCommand command = connection.CreateCommand();
+        using AppDbCommand command = connection.CreateCommand();
         command.CommandText =
             """
             SELECT
@@ -146,7 +146,7 @@ public class PaymentRepository
             ORDER BY res.CheckInDate DESC, res.Id DESC;
             """;
 
-        using SqliteDataReader reader = command.ExecuteReader();
+        using AppDbDataReader reader = command.ExecuteReader();
         while (reader.Read())
         {
             string guestName = reader.GetString(1);
@@ -164,7 +164,7 @@ public class PaymentRepository
         return reservations;
     }
 
-    private static void AddPaymentParameters(SqliteCommand command, Payment payment)
+    private static void AddPaymentParameters(AppDbCommand command, Payment payment)
     {
         command.Parameters.AddWithValue("$reservationId", payment.ReservationId);
         command.Parameters.AddWithValue("$amount", payment.Amount);

@@ -1,4 +1,4 @@
-using Microsoft.Data.Sqlite;
+using ResortManagementSystem.DataAccess;
 using ResortManagementSystem.Models;
 
 namespace ResortManagementSystem.Services;
@@ -17,10 +17,10 @@ public class FoodOrderRepository
     {
         List<FoodCartItem> items = [];
 
-        using SqliteConnection connection = new(_connectionString);
+        using AppDbConnection connection = new(_connectionString);
         connection.Open();
 
-        using SqliteCommand command = connection.CreateCommand();
+        using AppDbCommand command = connection.CreateCommand();
         command.CommandText =
             """
             SELECT Id, FoodPackageId, PackageName, Quantity, UnitPrice
@@ -28,7 +28,7 @@ public class FoodOrderRepository
             ORDER BY Id;
             """;
 
-        using SqliteDataReader reader = command.ExecuteReader();
+        using AppDbDataReader reader = command.ExecuteReader();
         while (reader.Read())
         {
             items.Add(new FoodCartItem
@@ -46,10 +46,10 @@ public class FoodOrderRepository
 
     public void AddToCart(FoodPackage foodPackage)
     {
-        using SqliteConnection connection = new(_connectionString);
+        using AppDbConnection connection = new(_connectionString);
         connection.Open();
 
-        using SqliteCommand command = connection.CreateCommand();
+        using AppDbCommand command = connection.CreateCommand();
         command.CommandText =
             """
             INSERT INTO FoodCartItems (FoodPackageId, PackageName, Quantity, UnitPrice)
@@ -67,10 +67,10 @@ public class FoodOrderRepository
 
     public void UpdateCartQuantity(int cartItemId, int quantity)
     {
-        using SqliteConnection connection = new(_connectionString);
+        using AppDbConnection connection = new(_connectionString);
         connection.Open();
 
-        using SqliteCommand command = connection.CreateCommand();
+        using AppDbCommand command = connection.CreateCommand();
         command.CommandText = "UPDATE FoodCartItems SET Quantity = $quantity WHERE Id = $id;";
         command.Parameters.AddWithValue("$quantity", Math.Max(1, quantity));
         command.Parameters.AddWithValue("$id", cartItemId);
@@ -79,16 +79,16 @@ public class FoodOrderRepository
 
     public void RemoveCartItem(int cartItemId)
     {
-        using SqliteConnection connection = new(_connectionString);
+        using AppDbConnection connection = new(_connectionString);
         connection.Open();
 
-        using SqliteCommand command = connection.CreateCommand();
+        using AppDbCommand command = connection.CreateCommand();
         command.CommandText = "DELETE FROM FoodCartItems WHERE Id = $id;";
         command.Parameters.AddWithValue("$id", cartItemId);
         command.ExecuteNonQuery();
     }
 
-    public void ClearCart(SqliteConnection? existingConnection = null)
+    public void ClearCart(AppDbConnection? existingConnection = null)
     {
         if (existingConnection is not null)
         {
@@ -96,7 +96,7 @@ public class FoodOrderRepository
             return;
         }
 
-        using SqliteConnection connection = new(_connectionString);
+        using AppDbConnection connection = new(_connectionString);
         connection.Open();
         ClearCart(connection, null);
     }
@@ -108,13 +108,13 @@ public class FoodOrderRepository
             return 0;
         }
 
-        using SqliteConnection connection = new(_connectionString);
+        using AppDbConnection connection = new(_connectionString);
         connection.Open();
-        using SqliteTransaction transaction = connection.BeginTransaction();
+        using AppDbTransaction transaction = connection.BeginTransaction();
 
         decimal totalAmount = cartItems.Sum(item => item.Subtotal);
 
-        using SqliteCommand orderCommand = connection.CreateCommand();
+        using AppDbCommand orderCommand = connection.CreateCommand();
         orderCommand.Transaction = transaction;
         orderCommand.CommandText =
             """
@@ -127,14 +127,14 @@ public class FoodOrderRepository
         orderCommand.Parameters.AddWithValue("$notes", notes.Trim());
         orderCommand.ExecuteNonQuery();
 
-        using SqliteCommand idCommand = connection.CreateCommand();
+        using AppDbCommand idCommand = connection.CreateCommand();
         idCommand.Transaction = transaction;
         idCommand.CommandText = "SELECT last_insert_rowid();";
         int orderId = Convert.ToInt32(idCommand.ExecuteScalar() ?? 0);
 
         foreach (FoodCartItem item in cartItems)
         {
-            using SqliteCommand itemCommand = connection.CreateCommand();
+            using AppDbCommand itemCommand = connection.CreateCommand();
             itemCommand.Transaction = transaction;
             itemCommand.CommandText =
                 """
@@ -159,10 +159,10 @@ public class FoodOrderRepository
     {
         List<FoodOrder> orders = [];
 
-        using SqliteConnection connection = new(_connectionString);
+        using AppDbConnection connection = new(_connectionString);
         connection.Open();
 
-        using SqliteCommand command = connection.CreateCommand();
+        using AppDbCommand command = connection.CreateCommand();
         command.CommandText =
             """
             SELECT
@@ -181,7 +181,7 @@ public class FoodOrderRepository
             ORDER BY o.OrderDate DESC, o.Id DESC;
             """;
 
-        using SqliteDataReader reader = command.ExecuteReader();
+        using AppDbDataReader reader = command.ExecuteReader();
         while (reader.Read())
         {
             orders.Add(new FoodOrder
@@ -205,10 +205,10 @@ public class FoodOrderRepository
     {
         List<FoodOrderItem> items = [];
 
-        using SqliteConnection connection = new(_connectionString);
+        using AppDbConnection connection = new(_connectionString);
         connection.Open();
 
-        using SqliteCommand command = connection.CreateCommand();
+        using AppDbCommand command = connection.CreateCommand();
         command.CommandText =
             """
             SELECT Id, FoodOrderId, FoodPackageId, PackageName, Quantity, UnitPrice, Subtotal
@@ -218,7 +218,7 @@ public class FoodOrderRepository
             """;
         command.Parameters.AddWithValue("$foodOrderId", foodOrderId);
 
-        using SqliteDataReader reader = command.ExecuteReader();
+        using AppDbDataReader reader = command.ExecuteReader();
         while (reader.Read())
         {
             items.Add(new FoodOrderItem
@@ -238,10 +238,10 @@ public class FoodOrderRepository
 
     public void UpdateOrderStatus(int foodOrderId, string status)
     {
-        using SqliteConnection connection = new(_connectionString);
+        using AppDbConnection connection = new(_connectionString);
         connection.Open();
 
-        using SqliteCommand command = connection.CreateCommand();
+        using AppDbCommand command = connection.CreateCommand();
         command.CommandText = "UPDATE FoodOrders SET Status = $status WHERE Id = $id;";
         command.Parameters.AddWithValue("$status", status);
         command.Parameters.AddWithValue("$id", foodOrderId);
@@ -250,20 +250,20 @@ public class FoodOrderRepository
 
     public void DeleteOrder(int foodOrderId)
     {
-        using SqliteConnection connection = new(_connectionString);
+        using AppDbConnection connection = new(_connectionString);
         connection.Open();
 
-        using SqliteCommand deletePayments = connection.CreateCommand();
+        using AppDbCommand deletePayments = connection.CreateCommand();
         deletePayments.CommandText = "DELETE FROM FoodPayments WHERE FoodOrderId = $id;";
         deletePayments.Parameters.AddWithValue("$id", foodOrderId);
         deletePayments.ExecuteNonQuery();
 
-        using SqliteCommand deleteItems = connection.CreateCommand();
+        using AppDbCommand deleteItems = connection.CreateCommand();
         deleteItems.CommandText = "DELETE FROM FoodOrderItems WHERE FoodOrderId = $id;";
         deleteItems.Parameters.AddWithValue("$id", foodOrderId);
         deleteItems.ExecuteNonQuery();
 
-        using SqliteCommand deleteOrder = connection.CreateCommand();
+        using AppDbCommand deleteOrder = connection.CreateCommand();
         deleteOrder.CommandText = "DELETE FROM FoodOrders WHERE Id = $id;";
         deleteOrder.Parameters.AddWithValue("$id", foodOrderId);
         deleteOrder.ExecuteNonQuery();
@@ -271,11 +271,11 @@ public class FoodOrderRepository
 
     public void AddPayment(FoodPayment payment)
     {
-        using SqliteConnection connection = new(_connectionString);
+        using AppDbConnection connection = new(_connectionString);
         connection.Open();
-        using SqliteTransaction transaction = connection.BeginTransaction();
+        using AppDbTransaction transaction = connection.BeginTransaction();
 
-        using SqliteCommand paymentCommand = connection.CreateCommand();
+        using AppDbCommand paymentCommand = connection.CreateCommand();
         paymentCommand.Transaction = transaction;
         paymentCommand.CommandText =
             """
@@ -295,9 +295,9 @@ public class FoodOrderRepository
         transaction.Commit();
     }
 
-    private static void UpdatePaymentStatus(int foodOrderId, SqliteConnection connection, SqliteTransaction transaction)
+    private static void UpdatePaymentStatus(int foodOrderId, AppDbConnection connection, AppDbTransaction transaction)
     {
-        using SqliteCommand command = connection.CreateCommand();
+        using AppDbCommand command = connection.CreateCommand();
         command.Transaction = transaction;
         command.CommandText =
             """
@@ -313,9 +313,9 @@ public class FoodOrderRepository
         command.ExecuteNonQuery();
     }
 
-    private static void ClearCart(SqliteConnection connection, SqliteTransaction? transaction)
+    private static void ClearCart(AppDbConnection connection, AppDbTransaction? transaction)
     {
-        using SqliteCommand command = connection.CreateCommand();
+        using AppDbCommand command = connection.CreateCommand();
         command.Transaction = transaction;
         command.CommandText = "DELETE FROM FoodCartItems;";
         command.ExecuteNonQuery();

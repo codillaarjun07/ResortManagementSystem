@@ -1,4 +1,4 @@
-using Microsoft.Data.Sqlite;
+using ResortManagementSystem.DataAccess;
 using ResortManagementSystem.Models;
 
 namespace ResortManagementSystem.Services;
@@ -17,10 +17,10 @@ public class RoomRepository
     {
         List<Room> rooms = [];
 
-        using SqliteConnection connection = new(_connectionString);
+        using AppDbConnection connection = new(_connectionString);
         connection.Open();
 
-        using (SqliteCommand command = connection.CreateCommand())
+        using (AppDbCommand command = connection.CreateCommand())
         {
             command.CommandText =
                 """
@@ -29,7 +29,7 @@ public class RoomRepository
                 ORDER BY RoomNumber;
                 """;
 
-            using SqliteDataReader reader = command.ExecuteReader();
+            using AppDbDataReader reader = command.ExecuteReader();
             while (reader.Read())
             {
                 rooms.Add(new Room
@@ -60,9 +60,9 @@ public class RoomRepository
 
     public void AddRoom(Room room)
     {
-        using SqliteConnection connection = new(_connectionString);
+        using AppDbConnection connection = new(_connectionString);
         connection.Open();
-        using SqliteCommand command = connection.CreateCommand();
+        using AppDbCommand command = connection.CreateCommand();
         command.CommandText =
             """
             INSERT INTO Rooms (RoomNumber, RoomType, PricePerNight, Capacity, Status, Description, ImagePath, Amenities, BedType, Rating)
@@ -74,9 +74,9 @@ public class RoomRepository
 
     public void UpdateRoom(Room room)
     {
-        using SqliteConnection connection = new(_connectionString);
+        using AppDbConnection connection = new(_connectionString);
         connection.Open();
-        using SqliteCommand command = connection.CreateCommand();
+        using AppDbCommand command = connection.CreateCommand();
         command.CommandText =
             """
             UPDATE Rooms
@@ -99,17 +99,17 @@ public class RoomRepository
 
     public void DeleteRoom(int id)
     {
-        using SqliteConnection connection = new(_connectionString);
+        using AppDbConnection connection = new(_connectionString);
         connection.Open();
-        using SqliteCommand command = connection.CreateCommand();
+        using AppDbCommand command = connection.CreateCommand();
         command.CommandText = "DELETE FROM Rooms WHERE Id = $id;";
         command.Parameters.AddWithValue("$id", id);
         command.ExecuteNonQuery();
     }
 
-    private static void LoadOperationalStatus(SqliteConnection connection, Room room)
+    private static void LoadOperationalStatus(AppDbConnection connection, Room room)
     {
-        using SqliteCommand command = connection.CreateCommand();
+        using AppDbCommand command = connection.CreateCommand();
         command.CommandText =
             """
             SELECT
@@ -137,7 +137,7 @@ public class RoomRepository
             """;
         command.Parameters.AddWithValue("$roomId", room.Id);
 
-        using SqliteDataReader reader = command.ExecuteReader();
+        using AppDbDataReader reader = command.ExecuteReader();
         if (!reader.Read())
         {
             room.EffectiveStatus = room.Status.Equals("Occupied", StringComparison.OrdinalIgnoreCase)
@@ -172,7 +172,7 @@ public class RoomRepository
         }
     }
 
-    private static void AddRoomParameters(SqliteCommand command, Room room)
+    private static void AddRoomParameters(AppDbCommand command, Room room)
     {
         command.Parameters.AddWithValue("$roomNumber", room.RoomNumber.Trim());
         command.Parameters.AddWithValue("$roomType", room.RoomType.Trim());

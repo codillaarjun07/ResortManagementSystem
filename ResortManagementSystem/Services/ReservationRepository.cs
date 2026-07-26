@@ -1,4 +1,4 @@
-using Microsoft.Data.Sqlite;
+using ResortManagementSystem.DataAccess;
 using ResortManagementSystem.Models;
 
 namespace ResortManagementSystem.Services;
@@ -16,10 +16,10 @@ public class ReservationRepository
     public List<Reservation> GetAllReservations()
     {
         List<Reservation> reservations = [];
-        using SqliteConnection connection = new(_connectionString);
+        using AppDbConnection connection = new(_connectionString);
         connection.Open();
 
-        using SqliteCommand command = connection.CreateCommand();
+        using AppDbCommand command = connection.CreateCommand();
         command.CommandText =
             """
             SELECT
@@ -52,7 +52,7 @@ public class ReservationRepository
             ORDER BY date(res.CheckInDate) DESC, res.Id DESC;
             """;
 
-        using SqliteDataReader reader = command.ExecuteReader();
+        using AppDbDataReader reader = command.ExecuteReader();
         while (reader.Read())
         {
             string guestName = reader.GetString(3).Trim();
@@ -90,9 +90,9 @@ public class ReservationRepository
     public List<Payment> GetPaymentsForReservation(int reservationId)
     {
         List<Payment> payments = [];
-        using SqliteConnection connection = new(_connectionString);
+        using AppDbConnection connection = new(_connectionString);
         connection.Open();
-        using SqliteCommand command = connection.CreateCommand();
+        using AppDbCommand command = connection.CreateCommand();
         command.CommandText =
             """
             SELECT Id, ReservationId, Amount, PaymentDate, PaymentMethod, ReferenceNumber, Notes
@@ -102,7 +102,7 @@ public class ReservationRepository
             """;
         command.Parameters.AddWithValue("$reservationId", reservationId);
 
-        using SqliteDataReader reader = command.ExecuteReader();
+        using AppDbDataReader reader = command.ExecuteReader();
         while (reader.Read())
         {
             payments.Add(new Payment
@@ -122,9 +122,9 @@ public class ReservationRepository
 
     public bool HasOverlappingReservation(int roomId, DateTime checkInDate, DateTime checkOutDate, int ignoredReservationId = 0)
     {
-        using SqliteConnection connection = new(_connectionString);
+        using AppDbConnection connection = new(_connectionString);
         connection.Open();
-        using SqliteCommand command = connection.CreateCommand();
+        using AppDbCommand command = connection.CreateCommand();
         command.CommandText =
             """
             SELECT COUNT(*)
@@ -144,10 +144,10 @@ public class ReservationRepository
 
     public void AddReservation(Reservation reservation)
     {
-        using SqliteConnection connection = new(_connectionString);
+        using AppDbConnection connection = new(_connectionString);
         connection.Open();
-        using SqliteTransaction transaction = connection.BeginTransaction();
-        using SqliteCommand command = connection.CreateCommand();
+        using AppDbTransaction transaction = connection.BeginTransaction();
+        using AppDbCommand command = connection.CreateCommand();
         command.Transaction = transaction;
         command.CommandText =
             """
@@ -166,11 +166,11 @@ public class ReservationRepository
 
     public void UpdateReservation(Reservation reservation)
     {
-        using SqliteConnection connection = new(_connectionString);
+        using AppDbConnection connection = new(_connectionString);
         connection.Open();
         int oldRoomId = GetReservationRoomId(connection, reservation.Id);
-        using SqliteTransaction transaction = connection.BeginTransaction();
-        using SqliteCommand command = connection.CreateCommand();
+        using AppDbTransaction transaction = connection.BeginTransaction();
+        using AppDbCommand command = connection.CreateCommand();
         command.Transaction = transaction;
         command.CommandText =
             """
@@ -202,11 +202,11 @@ public class ReservationRepository
 
     public void UpdateReservationStatus(int reservationId, string status)
     {
-        using SqliteConnection connection = new(_connectionString);
+        using AppDbConnection connection = new(_connectionString);
         connection.Open();
         int roomId = GetReservationRoomId(connection, reservationId);
-        using SqliteTransaction transaction = connection.BeginTransaction();
-        using SqliteCommand command = connection.CreateCommand();
+        using AppDbTransaction transaction = connection.BeginTransaction();
+        using AppDbCommand command = connection.CreateCommand();
         command.Transaction = transaction;
         command.CommandText = "UPDATE Reservations SET Status = $status WHERE Id = $id;";
         command.Parameters.AddWithValue("$status", status);
@@ -221,11 +221,11 @@ public class ReservationRepository
 
     public void DeleteReservation(int id)
     {
-        using SqliteConnection connection = new(_connectionString);
+        using AppDbConnection connection = new(_connectionString);
         connection.Open();
         int roomId = GetReservationRoomId(connection, id);
-        using SqliteTransaction transaction = connection.BeginTransaction();
-        using SqliteCommand command = connection.CreateCommand();
+        using AppDbTransaction transaction = connection.BeginTransaction();
+        using AppDbCommand command = connection.CreateCommand();
         command.Transaction = transaction;
         command.CommandText = "DELETE FROM Reservations WHERE Id = $id;";
         command.Parameters.AddWithValue("$id", id);
@@ -237,7 +237,7 @@ public class ReservationRepository
         transaction.Commit();
     }
 
-    private static void AddReservationParameters(SqliteCommand command, Reservation reservation)
+    private static void AddReservationParameters(AppDbCommand command, Reservation reservation)
     {
         command.Parameters.AddWithValue("$guestId", reservation.GuestId);
         command.Parameters.AddWithValue("$roomId", reservation.RoomId);
@@ -251,16 +251,16 @@ public class ReservationRepository
         command.Parameters.AddWithValue("$notes", reservation.Notes.Trim());
     }
 
-    private static int GetReservationRoomId(SqliteConnection connection, int reservationId)
+    private static int GetReservationRoomId(AppDbConnection connection, int reservationId)
     {
-        using SqliteCommand command = connection.CreateCommand();
+        using AppDbCommand command = connection.CreateCommand();
         command.CommandText = "SELECT RoomId FROM Reservations WHERE Id = $id;";
         command.Parameters.AddWithValue("$id", reservationId);
         object? result = command.ExecuteScalar();
         return result is null ? 0 : Convert.ToInt32(result);
     }
 
-    private static void UpdateRoomStatus(SqliteConnection connection, SqliteTransaction transaction, int roomId, string reservationStatus)
+    private static void UpdateRoomStatus(AppDbConnection connection, AppDbTransaction transaction, int roomId, string reservationStatus)
     {
         if (reservationStatus == "Checked In")
         {
@@ -274,9 +274,9 @@ public class ReservationRepository
         }
     }
 
-    private static void SetRoomAvailableIfNoActiveReservations(SqliteConnection connection, SqliteTransaction transaction, int roomId)
+    private static void SetRoomAvailableIfNoActiveReservations(AppDbConnection connection, AppDbTransaction transaction, int roomId)
     {
-        using SqliteCommand countCommand = connection.CreateCommand();
+        using AppDbCommand countCommand = connection.CreateCommand();
         countCommand.Transaction = transaction;
         countCommand.CommandText =
             """
@@ -293,9 +293,9 @@ public class ReservationRepository
         }
     }
 
-    private static void SetRoomStatus(SqliteConnection connection, SqliteTransaction transaction, int roomId, string status)
+    private static void SetRoomStatus(AppDbConnection connection, AppDbTransaction transaction, int roomId, string status)
     {
-        using SqliteCommand command = connection.CreateCommand();
+        using AppDbCommand command = connection.CreateCommand();
         command.Transaction = transaction;
         command.CommandText =
             """

@@ -1,5 +1,4 @@
-using Microsoft.Data.Sqlite;
-
+using ResortManagementSystem.DataAccess;
 namespace ResortManagementSystem.Services;
 
 public class DashboardRepository
@@ -14,7 +13,7 @@ public class DashboardRepository
 
     public int GetRoomCountByStatus(string status)
     {
-        using SqliteConnection connection = new(_connectionString);
+        using AppDbConnection connection = new(_connectionString);
         connection.Open();
 
         if (!TableExists(connection, "Rooms"))
@@ -22,7 +21,7 @@ public class DashboardRepository
             return 0;
         }
 
-        using SqliteCommand command = connection.CreateCommand();
+        using AppDbCommand command = connection.CreateCommand();
         command.CommandText = "SELECT COUNT(*) FROM Rooms WHERE Status = $status;";
         command.Parameters.AddWithValue("$status", status);
 
@@ -31,12 +30,12 @@ public class DashboardRepository
 
     public int GetPendingReservationsCount()
     {
-        using SqliteConnection connection = new(_connectionString);
+        using AppDbConnection connection = new(_connectionString);
         connection.Open();
 
         if (TableExists(connection, "Reservations"))
         {
-            using SqliteCommand reservationsCommand = connection.CreateCommand();
+            using AppDbCommand reservationsCommand = connection.CreateCommand();
             reservationsCommand.CommandText = "SELECT COUNT(*) FROM Reservations WHERE Status = 'Reserved';";
 
             return Convert.ToInt32(reservationsCommand.ExecuteScalar() ?? 0);
@@ -47,7 +46,7 @@ public class DashboardRepository
             return 0;
         }
 
-        using SqliteCommand command = connection.CreateCommand();
+        using AppDbCommand command = connection.CreateCommand();
         command.CommandText = "SELECT COUNT(*) FROM Bookings WHERE Status = 'Pending';";
 
         return Convert.ToInt32(command.ExecuteScalar() ?? 0);
@@ -55,12 +54,12 @@ public class DashboardRepository
 
     public int GetTodayCheckInsCount()
     {
-        using SqliteConnection connection = new(_connectionString);
+        using AppDbConnection connection = new(_connectionString);
         connection.Open();
 
         if (TableExists(connection, "Reservations"))
         {
-            using SqliteCommand reservationsCommand = connection.CreateCommand();
+            using AppDbCommand reservationsCommand = connection.CreateCommand();
             reservationsCommand.CommandText = "SELECT COUNT(*) FROM Reservations WHERE date(CheckInDate) = date('now', 'localtime');";
 
             return Convert.ToInt32(reservationsCommand.ExecuteScalar() ?? 0);
@@ -71,7 +70,7 @@ public class DashboardRepository
             return 0;
         }
 
-        using SqliteCommand command = connection.CreateCommand();
+        using AppDbCommand command = connection.CreateCommand();
         command.CommandText = "SELECT COUNT(*) FROM Bookings WHERE date(CheckInDate) = date('now', 'localtime');";
 
         return Convert.ToInt32(command.ExecuteScalar() ?? 0);
@@ -79,7 +78,7 @@ public class DashboardRepository
 
     public decimal GetTotalRevenue()
     {
-        using SqliteConnection connection = new(_connectionString);
+        using AppDbConnection connection = new(_connectionString);
         connection.Open();
 
         decimal reservationRevenue = 0;
@@ -87,14 +86,14 @@ public class DashboardRepository
 
         if (TableExists(connection, "Payments"))
         {
-            using SqliteCommand command = connection.CreateCommand();
+            using AppDbCommand command = connection.CreateCommand();
             command.CommandText = "SELECT IFNULL(SUM(Amount), 0) FROM Payments;";
             reservationRevenue = Convert.ToDecimal(command.ExecuteScalar() ?? 0);
         }
 
         if (TableExists(connection, "FoodPayments"))
         {
-            using SqliteCommand command = connection.CreateCommand();
+            using AppDbCommand command = connection.CreateCommand();
             command.CommandText = "SELECT IFNULL(SUM(Amount), 0) FROM FoodPayments;";
             foodRevenue = Convert.ToDecimal(command.ExecuteScalar() ?? 0);
         }
@@ -102,9 +101,9 @@ public class DashboardRepository
         return reservationRevenue + foodRevenue;
     }
 
-    private static bool TableExists(SqliteConnection connection, string tableName)
+    private static bool TableExists(AppDbConnection connection, string tableName)
     {
-        using SqliteCommand command = connection.CreateCommand();
+        using AppDbCommand command = connection.CreateCommand();
         command.CommandText = "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = $tableName;";
         command.Parameters.AddWithValue("$tableName", tableName);
 

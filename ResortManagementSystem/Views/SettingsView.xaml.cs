@@ -18,7 +18,9 @@ public partial class SettingsView : UserControl
     public SettingsView(Action? logoChanged)
     {
         InitializeComponent();
-        DataContext = new SettingsViewModel(logoChanged);
+        SettingsViewModel viewModel = new(logoChanged);
+        DataContext = viewModel;
+        MySqlPasswordInput.Password = viewModel.MySqlPassword;
     }
 
     private void UploadLogoButton_Click(object sender, RoutedEventArgs e)
@@ -35,13 +37,45 @@ public partial class SettingsView : UserControl
             Multiselect = false
         };
 
-        bool? result = dialog.ShowDialog();
-        if (result != true)
+        if (dialog.ShowDialog() != true)
         {
             return;
         }
 
         string copiedLogoPath = _appLogoService.SaveLogo(dialog.FileName);
         viewModel.SetLogoPath(copiedLogoPath);
+    }
+
+    private void MySqlPasswordInput_PasswordChanged(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is SettingsViewModel viewModel && sender is PasswordBox passwordBox)
+        {
+            viewModel.SetMySqlPassword(passwordBox.Password);
+        }
+    }
+
+    private async void CreateBackupButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is not SettingsViewModel viewModel)
+        {
+            return;
+        }
+
+        SaveFileDialog dialog = new()
+        {
+            Title = "Create Database Backup",
+            FileName = viewModel.BackupDefaultFileName,
+            DefaultExt = viewModel.BackupExtension,
+            Filter = viewModel.BackupFilter,
+            AddExtension = true,
+            OverwritePrompt = true
+        };
+
+        if (dialog.ShowDialog() != true)
+        {
+            return;
+        }
+
+        await viewModel.CreateBackupAsync(dialog.FileName);
     }
 }

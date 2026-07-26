@@ -14,6 +14,15 @@ public partial class App : Application
         databaseService.InitializeDatabase();
         ThemeService.Initialize();
 
+        if (!string.IsNullOrWhiteSpace(DatabaseService.StartupWarning))
+        {
+            MessageBox.Show(
+                DatabaseService.StartupWarning,
+                "Database Connection",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+        }
+
         LoginWindow loginWindow = new();
         loginWindow.Show();
     }

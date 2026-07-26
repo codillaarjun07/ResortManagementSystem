@@ -1,4 +1,4 @@
-using Microsoft.Data.Sqlite;
+using ResortManagementSystem.DataAccess;
 using ResortManagementSystem.Models;
 
 namespace ResortManagementSystem.Services;
@@ -17,10 +17,10 @@ public class UserRepository
     {
         List<User> users = [];
 
-        using SqliteConnection connection = new(_connectionString);
+        using AppDbConnection connection = new(_connectionString);
         connection.Open();
 
-        using SqliteCommand command = connection.CreateCommand();
+        using AppDbCommand command = connection.CreateCommand();
         command.CommandText =
             """
             SELECT Id, FirstName, LastName, Username, Password, Role, ProfileImagePath
@@ -28,7 +28,7 @@ public class UserRepository
             ORDER BY LastName, FirstName;
             """;
 
-        using SqliteDataReader reader = command.ExecuteReader();
+        using AppDbDataReader reader = command.ExecuteReader();
         while (reader.Read())
         {
             users.Add(ReadUser(reader));
@@ -39,10 +39,10 @@ public class UserRepository
 
     public User? GetByUsername(string username)
     {
-        using SqliteConnection connection = new(_connectionString);
+        using AppDbConnection connection = new(_connectionString);
         connection.Open();
 
-        using SqliteCommand command = connection.CreateCommand();
+        using AppDbCommand command = connection.CreateCommand();
         command.CommandText =
             """
             SELECT Id, FirstName, LastName, Username, Password, Role, ProfileImagePath
@@ -52,7 +52,7 @@ public class UserRepository
             """;
         command.Parameters.AddWithValue("$username", username.Trim());
 
-        using SqliteDataReader reader = command.ExecuteReader();
+        using AppDbDataReader reader = command.ExecuteReader();
         return reader.Read() ? ReadUser(reader) : null;
     }
 
@@ -64,10 +64,10 @@ public class UserRepository
 
     public bool IsUsernameTaken(string username, int ignoredUserId = 0)
     {
-        using SqliteConnection connection = new(_connectionString);
+        using AppDbConnection connection = new(_connectionString);
         connection.Open();
 
-        using SqliteCommand command = connection.CreateCommand();
+        using AppDbCommand command = connection.CreateCommand();
         command.CommandText =
             """
             SELECT COUNT(*)
@@ -84,10 +84,10 @@ public class UserRepository
 
     public int GetAdminCount()
     {
-        using SqliteConnection connection = new(_connectionString);
+        using AppDbConnection connection = new(_connectionString);
         connection.Open();
 
-        using SqliteCommand command = connection.CreateCommand();
+        using AppDbCommand command = connection.CreateCommand();
         command.CommandText =
             """
             SELECT COUNT(*)
@@ -100,10 +100,10 @@ public class UserRepository
 
     public void AddUser(User user)
     {
-        using SqliteConnection connection = new(_connectionString);
+        using AppDbConnection connection = new(_connectionString);
         connection.Open();
 
-        using SqliteCommand command = connection.CreateCommand();
+        using AppDbCommand command = connection.CreateCommand();
         command.CommandText =
             """
             INSERT INTO Users (FirstName, LastName, Username, Password, Role, ProfileImagePath)
@@ -115,10 +115,10 @@ public class UserRepository
 
     public void UpdateUser(User user)
     {
-        using SqliteConnection connection = new(_connectionString);
+        using AppDbConnection connection = new(_connectionString);
         connection.Open();
 
-        using SqliteCommand command = connection.CreateCommand();
+        using AppDbCommand command = connection.CreateCommand();
         command.CommandText =
             """
             UPDATE Users
@@ -137,16 +137,16 @@ public class UserRepository
 
     public void DeleteUser(int id)
     {
-        using SqliteConnection connection = new(_connectionString);
+        using AppDbConnection connection = new(_connectionString);
         connection.Open();
 
-        using SqliteCommand command = connection.CreateCommand();
+        using AppDbCommand command = connection.CreateCommand();
         command.CommandText = "DELETE FROM Users WHERE Id = $id;";
         command.Parameters.AddWithValue("$id", id);
         command.ExecuteNonQuery();
     }
 
-    private static User ReadUser(SqliteDataReader reader)
+    private static User ReadUser(AppDbDataReader reader)
     {
         return new User
         {
@@ -160,7 +160,7 @@ public class UserRepository
         };
     }
 
-    private static void AddUserParameters(SqliteCommand command, User user)
+    private static void AddUserParameters(AppDbCommand command, User user)
     {
         command.Parameters.AddWithValue("$firstName", user.FirstName.Trim());
         command.Parameters.AddWithValue("$lastName", user.LastName.Trim());
