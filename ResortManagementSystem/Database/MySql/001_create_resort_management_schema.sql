@@ -180,6 +180,49 @@ CREATE TABLE IF NOT EXISTS `AppSettings` (
     PRIMARY KEY (`Key`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+
+
+-- RENTALS_AMENITIES_MODULE_V1
+CREATE TABLE IF NOT EXISTS RentalAssets (
+    Id INT NOT NULL AUTO_INCREMENT,
+    Name VARCHAR(150) NOT NULL,
+    AssetType VARCHAR(80) NOT NULL DEFAULT 'Cottage',
+    RateType VARCHAR(20) NOT NULL DEFAULT 'Daily',
+    RateAmount DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+    Capacity INT NOT NULL DEFAULT 1,
+    Status VARCHAR(30) NOT NULL DEFAULT 'Available',
+    Description TEXT NOT NULL,
+    ImagePath VARCHAR(1000) NOT NULL DEFAULT '',
+    Amenities TEXT NOT NULL,
+    RentalRules TEXT NOT NULL,
+    MinimumUnits INT NOT NULL DEFAULT 1,
+    IsActive TINYINT(1) NOT NULL DEFAULT 1,
+    CreatedAt DATETIME NOT NULL,
+    UpdatedAt DATETIME NOT NULL,
+    PRIMARY KEY (Id),
+    UNIQUE KEY UX_RentalAssets_Name (Name),
+    KEY IX_RentalAssets_Type_Status (AssetType, Status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS RentalBookings (
+    Id INT NOT NULL AUTO_INCREMENT,
+    RentalAssetId INT NOT NULL,
+    GuestId INT NOT NULL,
+    StartAt DATETIME NOT NULL,
+    EndAt DATETIME NOT NULL,
+    Units INT NOT NULL DEFAULT 1,
+    TotalAmount DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+    Status VARCHAR(30) NOT NULL DEFAULT 'Reserved',
+    Notes TEXT NOT NULL,
+    CreatedAt DATETIME NOT NULL,
+    UpdatedAt DATETIME NOT NULL,
+    PRIMARY KEY (Id),
+    KEY IX_RentalBookings_Asset_Window (RentalAssetId, StartAt, EndAt),
+    KEY IX_RentalBookings_Status_End (Status, EndAt),
+    CONSTRAINT FK_RentalBookings_Assets FOREIGN KEY (RentalAssetId) REFERENCES RentalAssets (Id) ON UPDATE CASCADE ON DELETE RESTRICT,
+    CONSTRAINT FK_RentalBookings_Guests FOREIGN KEY (GuestId) REFERENCES Guests (Id) ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- Default login for a new, empty online database.
 -- Change this password immediately after the first successful login.
 INSERT INTO `Users` (`FirstName`, `LastName`, `Username`, `Password`, `Role`, `ProfileImagePath`)

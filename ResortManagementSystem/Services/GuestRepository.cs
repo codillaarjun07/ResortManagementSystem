@@ -34,7 +34,9 @@ public class GuestRepository
                 IdNumber,
                 Notes,
                 FullName,
-                ContactNumber
+                ContactNumber,
+                IFNULL(AvatarPath, ''),
+                IFNULL(PriorityStatus, 'Standard')
             FROM Guests
             ORDER BY LastName, FirstName;
             """;
@@ -70,7 +72,9 @@ public class GuestRepository
                 Address = reader.GetString(5),
                 IdType = reader.GetString(6),
                 IdNumber = reader.GetString(7),
-                Notes = reader.GetString(8)
+                Notes = reader.GetString(8),
+                AvatarPath = reader.GetString(11),
+                PriorityStatus = reader.GetString(12)
             });
         }
 
@@ -95,7 +99,9 @@ public class GuestRepository
                 Address,
                 IdType,
                 IdNumber,
-                Notes)
+                Notes,
+                AvatarPath,
+                PriorityStatus)
             VALUES (
                 $fullName,
                 $firstName,
@@ -106,7 +112,9 @@ public class GuestRepository
                 $address,
                 $idType,
                 $idNumber,
-                $notes);
+                $notes,
+                $avatarPath,
+                $priorityStatus);
             """;
         AddGuestParameters(command, guest);
         command.ExecuteNonQuery();
@@ -130,7 +138,9 @@ public class GuestRepository
                 Address = $address,
                 IdType = $idType,
                 IdNumber = $idNumber,
-                Notes = $notes
+                Notes = $notes,
+                AvatarPath = $avatarPath,
+                PriorityStatus = $priorityStatus
             WHERE Id = $id;
             """;
         command.Parameters.AddWithValue("$id", guest.Id);
@@ -166,5 +176,9 @@ public class GuestRepository
         command.Parameters.AddWithValue("$idType", guest.IdType.Trim());
         command.Parameters.AddWithValue("$idNumber", guest.IdNumber.Trim());
         command.Parameters.AddWithValue("$notes", guest.Notes.Trim());
+        command.Parameters.AddWithValue("$avatarPath", guest.AvatarPath.Trim());
+        command.Parameters.AddWithValue(
+            "$priorityStatus",
+            string.IsNullOrWhiteSpace(guest.PriorityStatus) ? "Standard" : guest.PriorityStatus.Trim());
     }
 }

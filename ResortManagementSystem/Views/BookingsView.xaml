@@ -19,6 +19,9 @@
         <Style x:Key="ReservationStatusBadgeStyle" TargetType="Border">
             <Setter Property="Padding" Value="10,5" /><Setter Property="CornerRadius" Value="10" /><Setter Property="Background" Value="{DynamicResource StatusReservedSoftBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource StatusReservedBrush}" /><Setter Property="BorderThickness" Value="1" />
             <Style.Triggers>
+                <DataTrigger Binding="{Binding Status}" Value="Pending"><Setter Property="Background" Value="{DynamicResource WarningSoftBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource WarningBrush}" /></DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="Confirmed"><Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" /></DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="Expired"><Setter Property="Background" Value="{DynamicResource SurfaceMutedBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource MutedTextBrush}" /></DataTrigger>
                 <DataTrigger Binding="{Binding Status}" Value="Checked In"><Setter Property="Background" Value="{DynamicResource StatusOccupiedSoftBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource StatusOccupiedBrush}" /></DataTrigger>
                 <DataTrigger Binding="{Binding Status}" Value="Checked Out"><Setter Property="Background" Value="{DynamicResource StatusAvailableSoftBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource StatusAvailableBrush}" /></DataTrigger>
                 <DataTrigger Binding="{Binding Status}" Value="Cancelled"><Setter Property="Background" Value="{DynamicResource DangerSoftBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" /></DataTrigger>
@@ -28,6 +31,9 @@
         <Style x:Key="ReservationStatusTextStyle" TargetType="TextBlock">
             <Setter Property="Foreground" Value="{DynamicResource StatusReservedBrush}" /><Setter Property="FontSize" Value="10" /><Setter Property="FontWeight" Value="Bold" />
             <Style.Triggers>
+                <DataTrigger Binding="{Binding Status}" Value="Pending"><Setter Property="Foreground" Value="{DynamicResource WarningBrush}" /></DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="Confirmed"><Setter Property="Foreground" Value="{DynamicResource AccentBrush}" /></DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="Expired"><Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" /></DataTrigger>
                 <DataTrigger Binding="{Binding Status}" Value="Checked In"><Setter Property="Foreground" Value="{DynamicResource StatusOccupiedBrush}" /></DataTrigger>
                 <DataTrigger Binding="{Binding Status}" Value="Checked Out"><Setter Property="Foreground" Value="{DynamicResource StatusAvailableBrush}" /></DataTrigger>
                 <DataTrigger Binding="{Binding Status}" Value="Cancelled"><Setter Property="Foreground" Value="{DynamicResource DangerBrush}" /></DataTrigger>
@@ -48,7 +54,7 @@
         </Style>
     </UserControl.Resources>
 
-    <Grid Background="{DynamicResource AppBackgroundBrush}">
+    <Grid Background="Transparent">
         <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
 
         <Border Grid.Row="0" Style="{StaticResource CyberGlassCardStyle}" Padding="20" Margin="0,0,0,14">
@@ -162,6 +168,8 @@
                                 <WrapPanel Grid.Column="4" Width="235" HorizontalAlignment="Right" VerticalAlignment="Center">
                                     <Button Content="Profile" Command="{Binding DataContext.OpenGuestProfileCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" Style="{StaticResource CyberSecondaryButtonStyle}" Height="32" MinWidth="68" Margin="0,0,6,6" />
                                     <Button Content="Assign Room" Command="{Binding DataContext.AssignRoomCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" Style="{StaticResource CyberSecondaryButtonStyle}" Height="32" MinWidth="90" Margin="0,0,6,6" />
+                                    <Button Content="Confirm" Command="{Binding DataContext.ConfirmCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" Height="32" MinWidth="72" Margin="0,0,6,6"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource CyberSuccessButtonStyle}"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding CanConfirm}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></Button.Style></Button>
+                                    <Button Content="Cancel" Command="{Binding DataContext.CancelReservationCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" Height="32" MinWidth="68" Margin="0,0,6,6"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource CyberDangerButtonStyle}"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding CanCancel}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></Button.Style></Button>
                                     <Button Content="Check In" Command="{Binding DataContext.CheckInCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" Height="32" MinWidth="72" Margin="0,0,6,6"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource CyberSuccessButtonStyle}"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding CanCheckIn}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></Button.Style></Button>
                                     <Button Content="Check Out" Command="{Binding DataContext.CheckOutCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" Height="32" MinWidth="78" Margin="0,0,6,6"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource CyberWarningButtonStyle}"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding CanCheckOut}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></Button.Style></Button>
                                     <Button Content="Delete" Command="{Binding DataContext.DeleteReservationCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" Style="{StaticResource CyberDangerButtonStyle}" Height="32" MinWidth="66" Margin="0,0,0,6" />

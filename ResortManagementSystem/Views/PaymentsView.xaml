@@ -92,7 +92,7 @@
 
         <Style x:Key="ModalOverlayStyle" TargetType="Grid">
             <Setter Property="Visibility" Value="Collapsed" />
-            <Setter Property="Background" Value="#66000000" />
+            <Setter Property="Background" Value="{DynamicResource GlassModalOverlayBrush}" />
         </Style>
     </UserControl.Resources>
 

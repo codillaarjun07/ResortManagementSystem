@@ -1,0 +1,215 @@
+<UserControl x:Class="ResortManagementSystem.Views.BookingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:models="clr-namespace:ResortManagementSystem.Models">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter" />
+
+        <Style x:Key="ReservationCardStyle" TargetType="Border" BasedOn="{StaticResource CyberGlassCardStyle}">
+            <Setter Property="Margin" Value="0,0,0,13" />
+            <Setter Property="Padding" Value="18" />
+            <Setter Property="RenderTransformOrigin" Value="0.5,0.5" />
+            <Setter Property="RenderTransform"><Setter.Value><ScaleTransform /></Setter.Value></Setter>
+            <Style.Triggers>
+                <EventTrigger RoutedEvent="MouseEnter"><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1.008" Duration="0:0:0.12" /><DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1.008" Duration="0:0:0.12" /></Storyboard></BeginStoryboard></EventTrigger>
+                <EventTrigger RoutedEvent="MouseLeave"><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.12" /><DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.12" /></Storyboard></BeginStoryboard></EventTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="ReservationStatusBadgeStyle" TargetType="Border">
+            <Setter Property="Padding" Value="10,5" /><Setter Property="CornerRadius" Value="10" /><Setter Property="Background" Value="{DynamicResource StatusReservedSoftBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource StatusReservedBrush}" /><Setter Property="BorderThickness" Value="1" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Status}" Value="Checked In"><Setter Property="Background" Value="{DynamicResource StatusOccupiedSoftBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource StatusOccupiedBrush}" /></DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="Checked Out"><Setter Property="Background" Value="{DynamicResource StatusAvailableSoftBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource StatusAvailableBrush}" /></DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="Cancelled"><Setter Property="Background" Value="{DynamicResource DangerSoftBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" /></DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="ReservationStatusTextStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource StatusReservedBrush}" /><Setter Property="FontSize" Value="10" /><Setter Property="FontWeight" Value="Bold" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Status}" Value="Checked In"><Setter Property="Foreground" Value="{DynamicResource StatusOccupiedBrush}" /></DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="Checked Out"><Setter Property="Foreground" Value="{DynamicResource StatusAvailableBrush}" /></DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="Cancelled"><Setter Property="Foreground" Value="{DynamicResource DangerBrush}" /></DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="PaymentBadgeStyle" TargetType="Border">
+            <Setter Property="Padding" Value="9,4" /><Setter Property="CornerRadius" Value="9" /><Setter Property="Background" Value="{DynamicResource DangerSoftBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" /><Setter Property="BorderThickness" Value="1" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding PaymentStatus}" Value="Paid"><Setter Property="Background" Value="{DynamicResource SuccessSoftBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource SuccessBrush}" /></DataTrigger>
+                <DataTrigger Binding="{Binding PaymentStatus}" Value="Partial"><Setter Property="Background" Value="{DynamicResource WarningSoftBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource WarningBrush}" /></DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="PaymentTextStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" /><Setter Property="FontSize" Value="10" /><Setter Property="FontWeight" Value="Bold" />
+            <Style.Triggers><DataTrigger Binding="{Binding PaymentStatus}" Value="Paid"><Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" /></DataTrigger><DataTrigger Binding="{Binding PaymentStatus}" Value="Partial"><Setter Property="Foreground" Value="{DynamicResource WarningBrush}" /></DataTrigger></Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Background="{DynamicResource AppBackgroundBrush}">
+        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Style="{StaticResource CyberGlassCardStyle}" Padding="20" Margin="0,0,0,14">
+            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <StackPanel><TextBlock Text="RESERVATION CONTROL" Foreground="{DynamicResource AccentBrush}" FontSize="12" FontWeight="Bold" /><TextBlock Text="Guest Stay Command Center" Margin="0,5,0,0" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="25" FontWeight="Bold" /><StackPanel Orientation="Horizontal" Margin="0,7,0,0"><Ellipse Width="7" Height="7" Fill="{DynamicResource SuccessBrush}" Margin="0,0,8,0"><Ellipse.Triggers><EventTrigger RoutedEvent="Loaded"><BeginStoryboard><Storyboard RepeatBehavior="Forever" AutoReverse="True"><DoubleAnimation Storyboard.TargetProperty="Opacity" From="1" To="0.25" Duration="0:0:0.7" /></Storyboard></BeginStoryboard></EventTrigger></Ellipse.Triggers></Ellipse><TextBlock Text="{Binding LastUpdatedText}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" /></StackPanel></StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center"><Button Content="Refresh" Command="{Binding RefreshReservationsCommand}" Style="{StaticResource CyberSecondaryButtonStyle}" Margin="0,0,10,0" /><Button Content="+ New Reservation" Command="{Binding AddReservationCommand}" Style="{StaticResource CyberPrimaryButtonStyle}" /></StackPanel>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="1" Style="{StaticResource CyberGlassCardStyle}" Padding="14" Margin="0,0,0,14">
+            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="220" /></Grid.ColumnDefinitions><StackPanel Margin="0,0,12,0"><TextBlock Text="Search guest, contact, room, or request" Style="{StaticResource CyberFieldLabelStyle}" /><TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource CyberTextBoxStyle}" Margin="0,6,0,0" /></StackPanel><StackPanel Grid.Column="1"><TextBlock Text="Reservation status" Style="{StaticResource CyberFieldLabelStyle}" /><ComboBox ItemsSource="{Binding StatusFilters}" SelectedItem="{Binding SelectedStatusFilter}" Style="{StaticResource CyberComboBoxStyle}" Margin="0,6,0,0" /></StackPanel></Grid>
+        </Border>
+
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+            <ItemsControl ItemsSource="{Binding Reservations}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type models:Reservation}">
+                        <Border Style="{StaticResource ReservationCardStyle}">
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="245" /><ColumnDefinition Width="210" /><ColumnDefinition Width="180" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+
+                                <Grid Grid.Column="0"><Grid.ColumnDefinitions><ColumnDefinition Width="52" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><Border Width="44" Height="44" Background="{DynamicResource AccentSoftBrush}" CornerRadius="22"><TextBlock Text="{Binding GuestInitials}" Foreground="{DynamicResource AccentBrush}" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border><StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center"><Button Command="{Binding DataContext.OpenGuestProfileCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}"
+                                        Background="Transparent"
+                                        BorderThickness="0"
+                                        Padding="0"
+                                        HorizontalContentAlignment="Left"
+                                        ToolTipService.InitialShowDelay="350"
+                                        ToolTipService.ShowDuration="6000"
+                                        ToolTipService.BetweenShowDelay="100">
+                                    <!-- RESERVATION_GUEST_PREVIEW_FIX_V1 -->
+                                    <Button.ToolTip>
+                                        <ToolTip Placement="MousePoint"
+                                                 HorizontalOffset="14"
+                                                 VerticalOffset="12"
+                                                 MaxWidth="310"
+                                                 Background="Transparent"
+                                                 BorderThickness="0"
+                                                 Padding="0"
+                                                 HasDropShadow="False">
+                                            <Border Width="300"
+                                                    Padding="14"
+                                                    Background="{DynamicResource SurfaceBrush}"
+                                                    BorderBrush="{DynamicResource BorderBrush}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="12">
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding GuestName}"
+                                                               Foreground="{DynamicResource TextPrimaryBrush}"
+                                                               FontSize="15"
+                                                               FontWeight="Bold"
+                                                               TextTrimming="CharacterEllipsis" />
+
+                                                    <TextBlock Text="{Binding GuestPhoneNumber}"
+                                                               Margin="0,7,0,0"
+                                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                                               FontSize="12" />
+                                                    <TextBlock Text="{Binding GuestEmail}"
+                                                               Margin="0,3,0,0"
+                                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                                               FontSize="12"
+                                                               TextTrimming="CharacterEllipsis" />
+
+                                                    <Grid Margin="0,10,0,0">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Text="{Binding VerificationStatus}"
+                                                                   Foreground="{DynamicResource AccentBrush}"
+                                                                   FontSize="12"
+                                                                   FontWeight="SemiBold" />
+                                                        <TextBlock Grid.Column="1"
+                                                                   Text="{Binding PaymentStatus, StringFormat='Payment: {0}'}"
+                                                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                                                   FontSize="12"
+                                                                   FontWeight="SemiBold" />
+                                                    </Grid>
+
+                                                    <Border Height="1"
+                                                            Margin="0,10"
+                                                            Background="{DynamicResource BorderBrush}" />
+
+                                                    <TextBlock Text="Special requests"
+                                                               Foreground="{DynamicResource TextPrimaryBrush}"
+                                                               FontSize="12"
+                                                               FontWeight="Bold" />
+                                                    <TextBlock Text="{Binding SpecialRequestsDisplay}"
+                                                               Margin="0,4,0,0"
+                                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                                               FontSize="12"
+                                                               TextWrapping="Wrap"
+                                                               MaxHeight="54" />
+
+                                                    <TextBlock Text="Click the guest name or Profile for full details."
+                                                               Margin="0,10,0,0"
+                                                               Foreground="{DynamicResource MutedTextBrush}"
+                                                               FontSize="10"
+                                                               FontStyle="Italic" />
+                                                </StackPanel>
+                                            </Border>
+                                        </ToolTip>
+                                    </Button.ToolTip><TextBlock Text="{Binding GuestName}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="15" FontWeight="Bold" TextTrimming="CharacterEllipsis" /></Button><TextBlock Text="{Binding GuestPhoneNumber}" Margin="0,3,0,0" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" /><TextBlock Text="{Binding GuestEmail}" Margin="0,2,0,0" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" TextTrimming="CharacterEllipsis" /></StackPanel></Grid>
+
+                                <StackPanel Grid.Column="1" Margin="15,0" VerticalAlignment="Center"><TextBlock Text="ROOM ASSIGNMENT" Style="{StaticResource CyberFieldLabelStyle}" /><TextBlock Margin="0,6,0,0" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold"><Run Text="Room " /><Run Text="{Binding RoomNumber}" /><Run Text=" · " /><Run Text="{Binding RoomType}" /></TextBlock><TextBlock Text="{Binding StayDurationDisplay}" Margin="0,4,0,0" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" /></StackPanel>
+
+                                <StackPanel Grid.Column="2" Margin="10,0" VerticalAlignment="Center"><TextBlock Text="STAY WINDOW" Style="{StaticResource CyberFieldLabelStyle}" /><TextBlock Text="{Binding CheckInTimestampDisplay}" Margin="0,6,0,0" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12" /><TextBlock Text="{Binding CheckOutTimestampDisplay}" Margin="0,4,0,0" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" /></StackPanel>
+
+                                <StackPanel Grid.Column="3" Margin="12,0" VerticalAlignment="Center"><StackPanel Orientation="Horizontal"><Border Style="{StaticResource ReservationStatusBadgeStyle}" Margin="0,0,8,0"><TextBlock Text="{Binding Status}" Style="{StaticResource ReservationStatusTextStyle}" /></Border><Border Style="{StaticResource PaymentBadgeStyle}"><TextBlock Text="{Binding PaymentStatus}" Style="{StaticResource PaymentTextStyle}" /></Border></StackPanel><TextBlock Text="{Binding BalanceDisplay, StringFormat='Balance {0}'}" Margin="0,7,0,0" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" /><TextBlock Text="{Binding VerificationStatus}" Margin="0,4,0,0" Foreground="{DynamicResource AccentBrush}" FontSize="12" /></StackPanel>
+
+                                <WrapPanel Grid.Column="4" Width="235" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <Button Content="Profile" Command="{Binding DataContext.OpenGuestProfileCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" Style="{StaticResource CyberSecondaryButtonStyle}" Height="32" MinWidth="68" Margin="0,0,6,6" />
+                                    <Button Content="Assign Room" Command="{Binding DataContext.AssignRoomCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" Style="{StaticResource CyberSecondaryButtonStyle}" Height="32" MinWidth="90" Margin="0,0,6,6" />
+                                    <Button Content="Check In" Command="{Binding DataContext.CheckInCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" Height="32" MinWidth="72" Margin="0,0,6,6"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource CyberSuccessButtonStyle}"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding CanCheckIn}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></Button.Style></Button>
+                                    <Button Content="Check Out" Command="{Binding DataContext.CheckOutCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" Height="32" MinWidth="78" Margin="0,0,6,6"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource CyberWarningButtonStyle}"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding CanCheckOut}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></Button.Style></Button>
+                                    <Button Content="Delete" Command="{Binding DataContext.DeleteReservationCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" Style="{StaticResource CyberDangerButtonStyle}" Height="32" MinWidth="66" Margin="0,0,0,6" />
+                                </WrapPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <!-- Guest profile modal -->
+        <Grid Grid.RowSpan="3" Background="{DynamicResource ModalOverlayBrush}" Panel.ZIndex="40">
+            <Grid.Style><Style TargetType="Grid"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding IsGuestProfileOpen}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></Grid.Style>
+            <Border Width="860" Style="{StaticResource CyberModalCardStyle}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <ScrollViewer MaxHeight="690" VerticalScrollBarVisibility="Auto"><StackPanel>
+                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><StackPanel><TextBlock Text="GUEST PROFILE / RESERVATION INTELLIGENCE" Foreground="{DynamicResource AccentBrush}" FontSize="12" FontWeight="Bold" /><TextBlock Text="{Binding ProfileReservation.GuestName}" Margin="0,6,0,0" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="26" FontWeight="Bold" /></StackPanel><Button Grid.Column="1" Content="Close" Command="{Binding CloseGuestProfileCommand}" Style="{StaticResource CyberSecondaryButtonStyle}" /></Grid>
+                    <Grid Margin="0,20,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="1.15*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource CyberInfoPanelStyle}" Margin="0,0,8,0"><StackPanel><TextBlock Text="CONTACT &amp; IDENTITY" Foreground="{DynamicResource AccentBrush}" FontSize="12" FontWeight="Bold" /><TextBlock Text="{Binding ProfileReservation.GuestPhoneNumber}" Margin="0,10,0,0" Foreground="{DynamicResource TextPrimaryBrush}" /><TextBlock Text="{Binding ProfileReservation.GuestEmail}" Margin="0,5,0,0" Foreground="{DynamicResource TextSecondaryBrush}" /><TextBlock Text="{Binding ProfileReservation.GuestAddress}" Margin="0,5,0,0" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" /><Separator Margin="0,12" /><TextBlock Foreground="{DynamicResource TextPrimaryBrush}"><Run Text="ID: " /><Run Text="{Binding ProfileReservation.GuestIdType}" /><Run Text=" · " /><Run Text="{Binding ProfileReservation.GuestIdNumber}" /></TextBlock><Border Margin="0,10,0,0" Padding="9,5" HorizontalAlignment="Left" CornerRadius="9" Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1"><TextBlock Text="{Binding ProfileReservation.VerificationStatus}" Foreground="{DynamicResource AccentBrush}" FontSize="12" FontWeight="Bold" /></Border></StackPanel></Border>
+                        <Border Grid.Column="1" Style="{StaticResource CyberInfoPanelStyle}" Margin="8,0,0,0"><StackPanel><TextBlock Text="STAY &amp; ROOM" Foreground="{DynamicResource AccentBrush}" FontSize="12" FontWeight="Bold" /><TextBlock Margin="0,10,0,0" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="16" FontWeight="Bold"><Run Text="Room " /><Run Text="{Binding ProfileReservation.RoomNumber}" /><Run Text=" · " /><Run Text="{Binding ProfileReservation.RoomType}" /></TextBlock><TextBlock Text="{Binding ProfileReservation.CheckInTimestampDisplay}" Margin="0,9,0,0" Foreground="{DynamicResource TextSecondaryBrush}" /><TextBlock Text="{Binding ProfileReservation.CheckOutTimestampDisplay}" Margin="0,5,0,0" Foreground="{DynamicResource TextSecondaryBrush}" /><TextBlock Text="{Binding ProfileReservation.StayDurationDisplay}" Margin="0,8,0,0" Foreground="{DynamicResource StatusOccupiedBrush}" FontWeight="Bold" /></StackPanel></Border>
+                    </Grid>
+                    <Grid Margin="0,16,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><Border Style="{StaticResource CyberInfoPanelStyle}" Margin="0,0,8,0"><StackPanel><TextBlock Text="SPECIAL REQUESTS" Foreground="{DynamicResource AccentBrush}" FontSize="12" FontWeight="Bold" /><TextBlock Text="{Binding ProfileReservation.SpecialRequestsDisplay}" Margin="0,8,0,0" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" /></StackPanel></Border><Border Grid.Column="1" Style="{StaticResource CyberInfoPanelStyle}" Margin="8,0,0,0"><StackPanel><TextBlock Text="GUEST PREFERENCES" Foreground="{DynamicResource AccentBrush}" FontSize="12" FontWeight="Bold" /><TextBlock Text="{Binding ProfileReservation.PreferencesDisplay}" Margin="0,8,0,0" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" /></StackPanel></Border></Grid>
+                    <Border Style="{StaticResource CyberInfoPanelStyle}" Margin="0,16,0,0"><StackPanel><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><StackPanel><TextBlock Text="PAYMENT TRANSACTION HISTORY" Foreground="{DynamicResource AccentBrush}" FontSize="12" FontWeight="Bold" /><TextBlock Text="Linked to this reservation" Margin="0,4,0,0" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" /></StackPanel><StackPanel Grid.Column="1" Margin="20,0"><TextBlock Text="TOTAL" Style="{StaticResource CyberFieldLabelStyle}" /><TextBlock Text="{Binding ProfileReservation.TotalDisplay}" Margin="0,4,0,0" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="Bold" /></StackPanel><StackPanel Grid.Column="2" Margin="20,0"><TextBlock Text="PAID" Style="{StaticResource CyberFieldLabelStyle}" /><TextBlock Text="{Binding ProfileReservation.PaidDisplay}" Margin="0,4,0,0" Foreground="{DynamicResource SuccessBrush}" FontWeight="Bold" /></StackPanel><StackPanel Grid.Column="3" Margin="20,0,0,0"><TextBlock Text="BALANCE" Style="{StaticResource CyberFieldLabelStyle}" /><TextBlock Text="{Binding ProfileReservation.BalanceDisplay}" Margin="0,4,0,0" Foreground="{DynamicResource WarningBrush}" FontWeight="Bold" /></StackPanel></Grid>
+                        <TextBlock Text="{Binding ProfilePaymentEmptyText}" Margin="0,16,0,0" Foreground="{DynamicResource MutedTextBrush}" />
+                        <DataGrid ItemsSource="{Binding ProfilePayments}" AutoGenerateColumns="False" SelectionUnit="FullRow" Margin="0,14,0,0" MaxHeight="210"><DataGrid.Columns><DataGridTextColumn Header="Date" Binding="{Binding PaymentDate, StringFormat={}{0:MMM dd, yyyy}}" Width="130" /><DataGridTextColumn Header="Method" Binding="{Binding PaymentMethod}" Width="120" /><DataGridTextColumn Header="Reference" Binding="{Binding ReferenceNumber}" Width="*" /><DataGridTextColumn Header="Amount" Binding="{Binding Amount, StringFormat={}{0:N2}}" Width="130" /><DataGridTextColumn Header="Notes" Binding="{Binding Notes}" Width="1.5*" /></DataGrid.Columns></DataGrid>
+                    </StackPanel></Border>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0"><Button Content="Assign / Update Room" Command="{Binding AssignRoomCommand}" CommandParameter="{Binding ProfileReservation}" Style="{StaticResource CyberSecondaryButtonStyle}" /><Button Content="Check In" Command="{Binding CheckInCommand}" CommandParameter="{Binding ProfileReservation}" Margin="8,0,0,0"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource CyberSuccessButtonStyle}"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding ProfileReservation.CanCheckIn}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></Button.Style></Button><Button Content="Check Out" Command="{Binding CheckOutCommand}" CommandParameter="{Binding ProfileReservation}" Margin="8,0,0,0"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource CyberWarningButtonStyle}"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding ProfileReservation.CanCheckOut}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></Button.Style></Button></StackPanel>
+                </StackPanel></ScrollViewer>
+            </Border>
+        </Grid>
+
+        <!-- Reservation form -->
+        <Grid Grid.RowSpan="3" Background="{DynamicResource ModalOverlayBrush}" Panel.ZIndex="41">
+            <Grid.Style><Style TargetType="Grid"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding IsReservationFormOpen}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></Grid.Style>
+            <Border Width="650" Style="{StaticResource CyberModalCardStyle}" HorizontalAlignment="Center" VerticalAlignment="Center"><ScrollViewer MaxHeight="670" VerticalScrollBarVisibility="Auto"><StackPanel>
+                <TextBlock Text="{Binding FormTitle}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="24" FontWeight="Bold" />
+                <Grid Margin="0,18,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><StackPanel Margin="0,0,8,0"><TextBlock Text="Guest" Style="{StaticResource CyberFieldLabelStyle}" /><ComboBox ItemsSource="{Binding Guests}" DisplayMemberPath="FullName" SelectedItem="{Binding SelectedGuest}" Style="{StaticResource CyberComboBoxStyle}" Margin="0,6,0,0" /></StackPanel><StackPanel Grid.Column="1" Margin="8,0,0,0"><TextBlock Text="Room assignment" Style="{StaticResource CyberFieldLabelStyle}" /><ComboBox ItemsSource="{Binding Rooms}" DisplayMemberPath="DisplayName" SelectedItem="{Binding SelectedRoom}" Style="{StaticResource CyberComboBoxStyle}" Margin="0,6,0,0" /></StackPanel></Grid>
+                <Grid Margin="0,12,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="130" /><ColumnDefinition Width="*" /><ColumnDefinition Width="130" /></Grid.ColumnDefinitions><StackPanel Margin="0,0,6,0"><TextBlock Text="Check-in date" Style="{StaticResource CyberFieldLabelStyle}" /><DatePicker SelectedDate="{Binding CheckInDate, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource CyberDatePickerStyle}" Margin="0,6,0,0" /></StackPanel><StackPanel Grid.Column="1" Margin="6,0"><TextBlock Text="Time" Style="{StaticResource CyberFieldLabelStyle}" /><TextBox Text="{Binding CheckInTime, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource CyberTextBoxStyle}" Margin="0,6,0,0" /></StackPanel><StackPanel Grid.Column="2" Margin="6,0"><TextBlock Text="Check-out date" Style="{StaticResource CyberFieldLabelStyle}" /><DatePicker SelectedDate="{Binding CheckOutDate, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource CyberDatePickerStyle}" Margin="0,6,0,0" /></StackPanel><StackPanel Grid.Column="3" Margin="6,0,0,0"><TextBlock Text="Time" Style="{StaticResource CyberFieldLabelStyle}" /><TextBox Text="{Binding CheckOutTime, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource CyberTextBoxStyle}" Margin="0,6,0,0" /></StackPanel></Grid>
+                <Grid Margin="0,12,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><Border Style="{StaticResource CyberInfoPanelStyle}" Margin="0,0,6,0"><StackPanel><TextBlock Text="NIGHTS" Style="{StaticResource CyberFieldLabelStyle}" /><TextBlock Text="{Binding Nights}" Margin="0,5,0,0" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="18" FontWeight="Bold" /></StackPanel></Border><Border Grid.Column="1" Style="{StaticResource CyberInfoPanelStyle}" Margin="6,0"><StackPanel><TextBlock Text="TOTAL" Style="{StaticResource CyberFieldLabelStyle}" /><TextBlock Text="{Binding TotalAmount, StringFormat={}{0:N2}}" Margin="0,5,0,0" Foreground="{DynamicResource AccentBrush}" FontSize="18" FontWeight="Bold" /></StackPanel></Border><StackPanel Grid.Column="2" Margin="6,0,0,0"><TextBlock Text="Status" Style="{StaticResource CyberFieldLabelStyle}" /><ComboBox ItemsSource="{Binding ReservationStatuses}" SelectedItem="{Binding ReservationStatus}" Style="{StaticResource CyberComboBoxStyle}" Margin="0,6,0,0" /></StackPanel></Grid>
+                <TextBlock Text="Special requests / preferences" Style="{StaticResource CyberFieldLabelStyle}" Margin="0,12,0,0" /><TextBox Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource CyberTextAreaStyle}" MinHeight="80" Margin="0,6,0,0" />
+                <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource DangerBrush}" Margin="0,12,0,0" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0"><Button Content="Cancel" Command="{Binding CancelCommand}" Style="{StaticResource CyberSecondaryButtonStyle}" /><Button Content="Save Reservation" Command="{Binding SaveCommand}" Style="{StaticResource CyberPrimaryButtonStyle}" Margin="10,0,0,0" /></StackPanel>
+            </StackPanel></ScrollViewer></Border>
+        </Grid>
+
+        <Grid Grid.RowSpan="3" Background="{DynamicResource ModalOverlayBrush}" Panel.ZIndex="42">
+            <Grid.Style><Style TargetType="Grid"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding IsDeleteConfirmationOpen}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></Grid.Style>
+            <Border Width="420" Style="{StaticResource CyberModalCardStyle}" HorizontalAlignment="Center" VerticalAlignment="Center"><StackPanel><TextBlock Text="DELETE RESERVATION" Foreground="{DynamicResource DangerBrush}" FontSize="12" FontWeight="Bold" /><TextBlock Text="Remove this booking record?" Margin="0,8,0,0" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="22" FontWeight="Bold" /><TextBlock Text="{Binding SelectedReservation.GuestName}" Margin="0,8,0,0" Foreground="{DynamicResource TextSecondaryBrush}" /><StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0"><Button Content="Cancel" Command="{Binding CancelCommand}" Style="{StaticResource CyberSecondaryButtonStyle}" /><Button Content="Delete" Command="{Binding ConfirmDeleteCommand}" Style="{StaticResource CyberDangerButtonStyle}" Margin="10,0,0,0" /></StackPanel></StackPanel></Border>
+        </Grid>
+    </Grid>
+</UserControl>

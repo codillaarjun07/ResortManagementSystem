@@ -3,368 +3,683 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:models="clr-namespace:ResortManagementSystem.Models">
     <UserControl.Resources>
-        <Style x:Key="PrimaryButtonStyle" TargetType="Button">
-            <Setter Property="Height" Value="38" />
-            <Setter Property="Padding" Value="18,0" />
-            <Setter Property="Background" Value="{DynamicResource PrimaryBrush}" />
-            <Setter Property="Foreground" Value="{DynamicResource OnPrimaryBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}" />
+        <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter" />
+
+        <Style x:Key="GuestGlassCardStyle" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
             <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="Padding" Value="18" />
+        </Style>
+
+        <Style x:Key="GuestButtonBaseStyle" TargetType="Button">
+            <Setter Property="Height" Value="38" />
+            <Setter Property="Padding" Value="16,0" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}"
+                        <Border x:Name="Surface"
+                                Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
                                 CornerRadius="10"
                                 Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center"
-                                              VerticalAlignment="Center" />
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                              TextElement.Foreground="{TemplateBinding Foreground}" />
                         </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="Opacity" Value="0.88" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Surface" Property="Opacity" Value="0.72" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Surface" Property="Opacity" Value="0.45" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
         </Style>
 
-        <Style x:Key="LightButtonStyle" TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
+        <Style x:Key="GuestPrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource GuestButtonBaseStyle}">
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+        </Style>
+
+        <Style x:Key="GuestSecondaryButtonStyle" TargetType="Button" BasedOn="{StaticResource GuestButtonBaseStyle}">
             <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
             <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
             <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
         </Style>
 
-        <Style x:Key="DangerButtonStyle" TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
-            <Setter Property="Background" Value="#B42318" />
-            <Setter Property="BorderBrush" Value="#B42318" />
+        <Style x:Key="GuestDangerButtonStyle" TargetType="Button" BasedOn="{StaticResource GuestButtonBaseStyle}">
+            <Setter Property="Background" Value="{DynamicResource DangerBrush}" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
         </Style>
 
-        <Style x:Key="InputStyle" TargetType="TextBox">
-            <Setter Property="Height" Value="38" />
+        <Style x:Key="GuestTextBoxStyle" TargetType="TextBox">
+            <Setter Property="Height" Value="42" />
+            <Setter Property="Padding" Value="12,0" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Background" Value="{DynamicResource InputBackgroundBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource InputForegroundBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource InputBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+
+        <Style x:Key="GuestComboBoxStyle" TargetType="ComboBox">
+            <Setter Property="Height" Value="42" />
             <Setter Property="Padding" Value="10,0" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
-            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+            <Setter Property="Background" Value="{DynamicResource InputBackgroundBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource InputForegroundBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource InputBorderBrush}" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
         </Style>
 
-        <Style x:Key="ModalOverlayStyle" TargetType="Grid">
-            <Setter Property="Visibility" Value="Collapsed" />
-            <Setter Property="Background" Value="#66000000" />
+        <Style x:Key="DirectoryTabStyle" TargetType="Button" BasedOn="{StaticResource GuestButtonBaseStyle}">
+            <Setter Property="Height" Value="44" />
+            <Setter Property="MinWidth" Value="170" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceMutedBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+
+        <Style x:Key="ProfileTabStyle" TargetType="Button" BasedOn="{StaticResource GuestButtonBaseStyle}">
+            <Setter Property="Height" Value="38" />
+            <Setter Property="MinWidth" Value="110" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0,0,0,2" />
+        </Style>
+
+        <Style x:Key="PriorityBadgeStyle" TargetType="Border">
+            <Setter Property="Padding" Value="10,5" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding PriorityLabel}" Value="VIP">
+                    <Setter Property="Background" Value="{DynamicResource WarningSoftBrush}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource WarningBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding PriorityLabel}" Value="Needs Assistance">
+                    <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="PriorityTextStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding PriorityLabel}" Value="VIP">
+                    <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding PriorityLabel}" Value="Needs Assistance">
+                    <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
         </Style>
     </UserControl.Resources>
 
-    <Grid>
-        <Border Padding="24"
-                Background="{DynamicResource SurfaceBrush}"
-                CornerRadius="14"
-                BorderBrush="{DynamicResource BorderBrush}"
-                BorderThickness="1">
-            <Border.Effect>
-                <DropShadowEffect BlurRadius="18"
-                                  ShadowDepth="2"
-                                  Opacity="0.08"
-                                  Color="{DynamicResource PrimaryColor}" />
-            </Border.Effect>
+    <Grid Background="Transparent">
+        <Grid x:Name="PageContent">
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Setter Property="Effect" Value="{x:Null}" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsAnyModalOpen}" Value="True">
+                            <Setter Property="Effect">
+                                <Setter.Value><BlurEffect Radius="5" /></Setter.Value>
+                            </Setter>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
 
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
-
-                <Grid Grid.Row="0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <!-- GUEST_COMPACT_SEARCH_HEADER_V1 -->
+            <Border Grid.Row="0"
+                    Style="{StaticResource GuestGlassCardStyle}"
+                    Margin="0,0,0,8"
+                    Padding="14">
+                <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
-                    <StackPanel>
-                        <TextBlock Text="Guests"
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="GUEST MANAGEMENT CENTER"
+                                   Foreground="{DynamicResource AccentBrush}"
+                                   FontSize="11"
+                                   FontWeight="Bold" />
+                        <TextBlock Text="Profiles, stays, and guest activity in one place"
+                                   Margin="0,3,0,0"
                                    Foreground="{DynamicResource TextPrimaryBrush}"
                                    FontSize="22"
-                                   FontWeight="SemiBold" />
-                        <TextBlock Text="Manage guest contact details, IDs, and notes."
-                                   Margin="0,6,0,0"
-                                   Foreground="{DynamicResource MutedTextBrush}"
-                                   FontSize="14" />
+                                   FontWeight="Bold" />
+                        <TextBlock Text="Review contact details, room history, rental activity, payments, verification, and assistance requirements."
+                                   Margin="0,4,0,0"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   FontSize="11" />
                     </StackPanel>
 
-                    <Button Grid.Column="1"
-                            Content="Add Guest"
-                            Command="{Binding AddGuestCommand}"
-                            Style="{StaticResource PrimaryButtonStyle}" />
+                    <StackPanel Grid.Column="1"
+                                Orientation="Horizontal"
+                                VerticalAlignment="Center"
+                                Margin="18,0,0,0">
+                        <Grid Width="330"
+                              Height="40"
+                              Margin="0,0,10,0">
+                            <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource GuestTextBoxStyle}"
+                                     Height="40"
+                                     Padding="38,0,12,0"
+                                     VerticalContentAlignment="Center"
+                                     ToolTip="Search guest name, guest number, phone, email, or address" />
+                            <TextBlock Text="&#xE721;"
+                                       FontFamily="Segoe MDL2 Assets"
+                                       Foreground="{DynamicResource MutedTextBrush}"
+                                       FontSize="15"
+                                       Margin="13,0,0,0"
+                                       HorizontalAlignment="Left"
+                                       VerticalAlignment="Center"
+                                       IsHitTestVisible="False" />
+                        </Grid>
+
+                        <Button Content="Refresh"
+                                Command="{Binding RefreshGuestsCommand}"
+                                Style="{StaticResource GuestSecondaryButtonStyle}"
+                                Height="40"
+                                Margin="0,0,10,0" />
+                        <Button Content="+ Add Guest"
+                                Command="{Binding AddGuestCommand}"
+                                Style="{StaticResource GuestPrimaryButtonStyle}"
+                                Height="40" />
+                    </StackPanel>
                 </Grid>
+            </Border>
 
-                <StackPanel Grid.Row="1" Margin="0,22,0,18">
-                    <TextBlock Text="Search"
-                               Foreground="{DynamicResource MutedTextBrush}"
-                               FontSize="12" />
-                    <TextBox Width="360"
-                             HorizontalAlignment="Left"
-                             Margin="0,6,0,0"
-                             Style="{StaticResource InputStyle}"
-                             Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
-                </StackPanel>
+            <Grid Grid.Row="1" Margin="0,0,0,10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
 
-                <DataGrid Grid.Row="2"
-                          ItemsSource="{Binding Guests}"
-                          SelectedItem="{Binding SelectedGuest}"
-                          AutoGenerateColumns="False"
-                          CanUserAddRows="False"
-                          IsReadOnly="True"
-                          HeadersVisibility="Column"
-                          GridLinesVisibility="None"
-                          RowHeaderWidth="0"
-                          BorderThickness="0"
-                          Background="{DynamicResource SurfaceBrush}"
-                          Foreground="{DynamicResource TextPrimaryBrush}"
-                          AlternatingRowBackground="{DynamicResource SurfaceMutedBrush}"
-                          SelectionMode="Single"
-                          SelectionUnit="FullRow">
-                    <DataGrid.Resources>
-                        <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#EEF2FF" />
-                        <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="{DynamicResource PrimaryColor}" />
-                        <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="#EEF2FF" />
-                        <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="{DynamicResource PrimaryColor}" />
-                    </DataGrid.Resources>
-                    <DataGrid.ColumnHeaderStyle>
-                        <Style TargetType="DataGridColumnHeader">
-                            <Setter Property="Background" Value="{DynamicResource SurfaceMutedBrush}" />
-                            <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
-                            <Setter Property="FontWeight" Value="SemiBold" />
-                            <Setter Property="Padding" Value="12" />
-                            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
-                            <Setter Property="BorderThickness" Value="0,0,0,1" />
-                        </Style>
-                    </DataGrid.ColumnHeaderStyle>
-                    <DataGrid.RowStyle>
-                        <Style TargetType="DataGridRow">
-                            <Setter Property="MinHeight" Value="44" />
-                            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
-                            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
-                            <Setter Property="BorderThickness" Value="0,0,0,1" />
-                            <Style.Triggers>
-                                <Trigger Property="IsSelected" Value="True">
-                                    <Setter Property="Background" Value="{DynamicResource PrimarySoftBrush}" />
-                                    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-                                </Trigger>
-                            </Style.Triggers>
-                        </Style>
-                    </DataGrid.RowStyle>
-                    <DataGrid.CellStyle>
-                        <Style TargetType="DataGridCell">
-                            <Setter Property="BorderThickness" Value="0" />
-                            <Setter Property="Padding" Value="12,0" />
-                            <Style.Triggers>
-                                <Trigger Property="IsSelected" Value="True">
-                                    <Setter Property="Background" Value="{DynamicResource PrimarySoftBrush}" />
-                                    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-                                </Trigger>
-                            </Style.Triggers>
-                        </Style>
-                    </DataGrid.CellStyle>
-                    <DataGrid.Columns>
-                        <DataGridTextColumn Header="First Name" Binding="{Binding FirstName}" Width="120" />
-                        <DataGridTextColumn Header="Last Name" Binding="{Binding LastName}" Width="120" />
-                        <DataGridTextColumn Header="Phone" Binding="{Binding PhoneNumber}" Width="130" />
-                        <DataGridTextColumn Header="Email" Binding="{Binding Email}" Width="170" />
-                        <DataGridTextColumn Header="Address" Binding="{Binding Address}" Width="*" />
-                        <DataGridTextColumn Header="ID Type" Binding="{Binding IdType}" Width="110" />
-                        <DataGridTextColumn Header="ID Number" Binding="{Binding IdNumber}" Width="130" />
-                        <DataGridTemplateColumn Header="Actions" Width="170">
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate DataType="{x:Type models:Guest}">
-                                    <StackPanel Orientation="Horizontal">
-                                        <Button Content="Edit"
-                                                Margin="0,0,8,0"
-                                                Height="30"
-                                                Padding="12,0"
-                                                Command="{Binding DataContext.EditGuestCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                CommandParameter="{Binding}"
-                                                Style="{StaticResource LightButtonStyle}" />
-                                        <Button Content="Delete"
-                                                Height="30"
-                                                Padding="12,0"
-                                                Command="{Binding DataContext.DeleteGuestCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                CommandParameter="{Binding}"
-                                                Style="{StaticResource DangerButtonStyle}" />
-                                    </StackPanel>
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
-                    </DataGrid.Columns>
-                </DataGrid>
+                <Border Grid.Column="0" Style="{StaticResource GuestGlassCardStyle}" Margin="0,0,10,0" Padding="16">
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="TOTAL GUESTS" Foreground="{DynamicResource MutedTextBrush}" FontSize="10" FontWeight="Bold" />
+                            <TextBlock Text="{Binding TotalGuestsCount}" Margin="0,7,0,0" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="26" FontWeight="Bold" />
+                            <TextBlock Text="Registered guest profiles" Margin="0,3,0,0" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="1" Text="&#xE716;" FontFamily="Segoe MDL2 Assets" Foreground="{DynamicResource AccentBrush}" FontSize="28" VerticalAlignment="Center" />
+                    </Grid>
+                </Border>
+
+                <Border Grid.Column="1" Style="{StaticResource GuestGlassCardStyle}" Margin="0,0,10,0" Padding="16">
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="CURRENTLY STAYING" Foreground="{DynamicResource MutedTextBrush}" FontSize="10" FontWeight="Bold" />
+                            <TextBlock Text="{Binding CurrentlyStayingCount}" Margin="0,7,0,0" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="26" FontWeight="Bold" />
+                            <TextBlock Text="Checked-in room guests" Margin="0,3,0,0" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="1" Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" Foreground="{DynamicResource SuccessBrush}" FontSize="28" VerticalAlignment="Center" />
+                    </Grid>
+                </Border>
+
+                <Border Grid.Column="2" Style="{StaticResource GuestGlassCardStyle}" Margin="0,0,10,0" Padding="16">
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="UPCOMING GUESTS" Foreground="{DynamicResource MutedTextBrush}" FontSize="10" FontWeight="Bold" />
+                            <TextBlock Text="{Binding UpcomingGuestsCount}" Margin="0,7,0,0" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="26" FontWeight="Bold" />
+                            <TextBlock Text="Reserved future arrivals" Margin="0,3,0,0" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="1" Text="&#xE787;" FontFamily="Segoe MDL2 Assets" Foreground="{DynamicResource WarningBrush}" FontSize="28" VerticalAlignment="Center" />
+                    </Grid>
+                </Border>
+
+                <Border Grid.Column="3" Style="{StaticResource GuestGlassCardStyle}" Padding="16">
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="VIP / ASSISTANCE" Foreground="{DynamicResource MutedTextBrush}" FontSize="10" FontWeight="Bold" />
+                            <TextBlock Text="{Binding PriorityGuestsCount}" Margin="0,7,0,0" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="26" FontWeight="Bold" />
+                            <TextBlock Text="Priority guest profiles" Margin="0,3,0,0" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="1" Text="&#xE8D4;" FontFamily="Segoe MDL2 Assets" Foreground="{DynamicResource DangerBrush}" FontSize="28" VerticalAlignment="Center" />
+                    </Grid>
+                </Border>
             </Grid>
-        </Border>
+            <Border Grid.Row="2"
+                    Style="{StaticResource GuestGlassCardStyle}"
+                    Margin="0,0,0,8"
+                    Padding="4">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
 
-        <Grid>
-            <Grid.Style>
-                <Style TargetType="Grid" BasedOn="{StaticResource ModalOverlayStyle}">
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding IsGuestFormOpen}" Value="True">
-                            <Setter Property="Visibility" Value="Visible" />
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </Grid.Style>
+                    <Border Background="{DynamicResource SurfaceMutedBrush}"
+                            BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="12"
+                            Padding="2">
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="Guest Directory"
+                                    Command="{Binding SelectDirectoryTabCommand}"
+                                    CommandParameter="Guest Directory"
+                                    Height="40">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource DirectoryTabStyle}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding SelectedDirectoryTab}" Value="Guest Directory">
+                                                <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+                                                <Setter Property="Foreground" Value="White" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
 
-            <Border Width="520"
-                    Padding="24"
-                    Background="{DynamicResource SurfaceBrush}"
-                    CornerRadius="16"
-                    BorderBrush="{DynamicResource BorderBrush}"
-                    BorderThickness="1"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center">
-                <Border.Effect>
-                    <DropShadowEffect BlurRadius="24"
-                                      ShadowDepth="4"
-                                      Opacity="0.20"
-                                      Color="{DynamicResource PrimaryColor}" />
-                </Border.Effect>
+                            <Button Content="Currently Staying"
+                                    Command="{Binding SelectDirectoryTabCommand}"
+                                    CommandParameter="Currently Staying"
+                                    Height="40">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource DirectoryTabStyle}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding SelectedDirectoryTab}" Value="Currently Staying">
+                                                <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+                                                <Setter Property="Foreground" Value="White" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
 
-                <StackPanel>
-                    <TextBlock Text="{Binding FormTitle}"
-                               Foreground="{DynamicResource TextPrimaryBrush}"
-                               FontSize="22"
+                            <Button Content="Guest History"
+                                    Command="{Binding SelectDirectoryTabCommand}"
+                                    CommandParameter="Guest History"
+                                    Height="40">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource DirectoryTabStyle}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding SelectedDirectoryTab}" Value="Guest History">
+                                                <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+                                                <Setter Property="Foreground" Value="White" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Grid.Column="2"
+                               Text="{Binding ResultCountText}"
+                               Margin="0,0,12,0"
+                               Foreground="{DynamicResource MutedTextBrush}"
+                               VerticalAlignment="Center"
                                FontWeight="SemiBold" />
+                </Grid>
+            </Border>
 
-                    <Grid Margin="0,18,0,0">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
+            
 
-                        <StackPanel Grid.Column="0" Margin="0,0,8,0">
-                            <TextBlock Text="First Name" Margin="0,0,0,6" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" />
-                            <TextBox Style="{StaticResource InputStyle}" Text="{Binding FirstName, UpdateSourceTrigger=PropertyChanged}" />
-                        </StackPanel>
+            <Border Grid.Row="3" Style="{StaticResource GuestGlassCardStyle}" Padding="0" ClipToBounds="True">
+                <Grid>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                    <ScrollViewer Grid.Row="0" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                        <Grid MinWidth="1320" Height="46" Background="{DynamicResource SurfaceMutedBrush}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="76" /><ColumnDefinition Width="210" /><ColumnDefinition Width="250" /><ColumnDefinition Width="*" MinWidth="230" /><ColumnDefinition Width="160" /><ColumnDefinition Width="210" /><ColumnDefinition Width="230" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="PHOTO" Margin="16,0" VerticalAlignment="Center" Foreground="{DynamicResource MutedTextBrush}" FontSize="10" FontWeight="Bold" />
+                            <TextBlock Grid.Column="1" Text="GUEST INFORMATION" VerticalAlignment="Center" Foreground="{DynamicResource MutedTextBrush}" FontSize="10" FontWeight="Bold" />
+                            <TextBlock Grid.Column="2" Text="CONTACT" VerticalAlignment="Center" Foreground="{DynamicResource MutedTextBrush}" FontSize="10" FontWeight="Bold" />
+                            <TextBlock Grid.Column="3" Text="LOCATION" VerticalAlignment="Center" Foreground="{DynamicResource MutedTextBrush}" FontSize="10" FontWeight="Bold" />
+                            <TextBlock Grid.Column="4" Text="GUEST TYPE" VerticalAlignment="Center" Foreground="{DynamicResource MutedTextBrush}" FontSize="10" FontWeight="Bold" />
+                            <TextBlock Grid.Column="5" Text="ACTIVITY" VerticalAlignment="Center" Foreground="{DynamicResource MutedTextBrush}" FontSize="10" FontWeight="Bold" />
+                            <TextBlock Grid.Column="6" Text="ACTIONS" VerticalAlignment="Center" Foreground="{DynamicResource MutedTextBrush}" FontSize="10" FontWeight="Bold" />
+                        </Grid>
+                    </ScrollViewer>
 
-                        <StackPanel Grid.Column="1" Margin="8,0,0,0">
-                            <TextBlock Text="Last Name" Margin="0,0,0,6" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" />
-                            <TextBox Style="{StaticResource InputStyle}" Text="{Binding LastName, UpdateSourceTrigger=PropertyChanged}" />
+                    <Grid Grid.Row="1">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Guests}" MinWidth="1320">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type models:GuestDirectoryItem}">
+                                        <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="0,10">
+                                            <Grid MinWidth="1320" MinHeight="72">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="76" /><ColumnDefinition Width="210" /><ColumnDefinition Width="250" /><ColumnDefinition Width="*" MinWidth="230" /><ColumnDefinition Width="160" /><ColumnDefinition Width="210" /><ColumnDefinition Width="230" />
+                                                </Grid.ColumnDefinitions>
+                                                <Grid Grid.Column="0" Width="46" Height="46" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                    <Ellipse Fill="{DynamicResource PrimaryBrush}">
+                                                        <Ellipse.Style>
+                                                            <Style TargetType="Ellipse">
+                                                                <Setter Property="Visibility" Value="Visible" />
+                                                                <Style.Triggers><DataTrigger Binding="{Binding HasPhoto}" Value="True"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger></Style.Triggers>
+                                                            </Style>
+                                                        </Ellipse.Style>
+                                                    </Ellipse>
+                                                    <TextBlock Text="{Binding Initials}" Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Visibility" Value="Visible" />
+                                                                <Style.Triggers><DataTrigger Binding="{Binding HasPhoto}" Value="True"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger></Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                    <Ellipse>
+                                                        <Ellipse.Style>
+                                                            <Style TargetType="Ellipse">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                                <Setter Property="Fill"><Setter.Value><ImageBrush ImageSource="{Binding ProfileImagePath}" Stretch="UniformToFill" /></Setter.Value></Setter>
+                                                                <Style.Triggers><DataTrigger Binding="{Binding HasPhoto}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers>
+                                                            </Style>
+                                                        </Ellipse.Style>
+                                                    </Ellipse>
+                                                </Grid>
+
+                                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                    <Button Command="{Binding DataContext.ViewProfileCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding}"
+                                                            Background="Transparent" BorderThickness="0" Padding="0" HorizontalContentAlignment="Left">
+                                                        <TextBlock Text="{Binding FullName}" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="Bold" FontSize="14" TextTrimming="CharacterEllipsis" />
+                                                    </Button>
+                                                    <TextBlock Text="{Binding GuestNumber}" Margin="0,4,0,0" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" />
+                                                    <TextBlock Text="{Binding VerificationStatus}" Margin="0,3,0,0" Foreground="{DynamicResource AccentBrush}" FontSize="10" />
+                                                </StackPanel>
+
+                                                <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding PhoneNumber}" Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{Binding ContactEmailDisplay}" Margin="0,4,0,0" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11" TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+
+                                                <TextBlock Grid.Column="3" Text="{Binding LocationDisplay}" Margin="0,0,16,0" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" TextWrapping="Wrap" MaxHeight="42" />
+
+                                                <StackPanel Grid.Column="4" VerticalAlignment="Center">
+                                                    <Border Style="{StaticResource PriorityBadgeStyle}"><TextBlock Text="{Binding PriorityLabel}" Style="{StaticResource PriorityTextStyle}" /></Border>
+                                                    <TextBlock Text="{Binding AssistanceNotes}" Margin="0,5,0,0" Foreground="{DynamicResource MutedTextBrush}" FontSize="10" TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+
+                                                <StackPanel Grid.Column="5" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding ActivitySummary}" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" />
+                                                    <TextBlock Text="{Binding LastVisitDisplay}" Margin="0,4,0,0" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11" />
+                                                    <TextBlock Text="{Binding OutstandingBalanceDisplay, StringFormat='Balance {0}'}" Margin="0,3,0,0" Foreground="{DynamicResource AccentBrush}" FontSize="10" />
+                                                </StackPanel>
+
+                                                <StackPanel Grid.Column="6" Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <Button Content="View Profile"
+                                                            Command="{Binding DataContext.ViewProfileCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding}"
+                                                            Style="{StaticResource GuestPrimaryButtonStyle}"
+                                                            Height="34" Padding="12,0" Margin="0,0,8,0" />
+                                                    <Button Content="Quick Actions ▼"
+                                                            Style="{StaticResource GuestSecondaryButtonStyle}"
+                                                            Height="34" Padding="12,0"
+                                                            Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            Click="QuickActionsButton_Click">
+                                                        <Button.ContextMenu>
+                                                            <ContextMenu DataContext="{Binding PlacementTarget.Tag, RelativeSource={RelativeSource Self}}">
+                                                                <MenuItem Header="Edit Guest" Command="{Binding EditGuestCommand}" CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                                                                <MenuItem Header="Reserve Room" Command="{Binding ReserveRoomCommand}" CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                                                                <MenuItem Header="Reserve Rental" Command="{Binding ReserveRentalCommand}" CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                                                                <Separator />
+                                                                <MenuItem Header="Delete Guest" Command="{Binding DeleteGuestCommand}" CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                                                            </ContextMenu>
+                                                        </Button.ContextMenu>
+                                                    </Button>
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers><DataTrigger Binding="{Binding HasVisibleGuests}" Value="False"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+                            <TextBlock Text="&#xE716;" FontFamily="Segoe MDL2 Assets" Foreground="{DynamicResource MutedTextBrush}" FontSize="38" HorizontalAlignment="Center" />
+                            <TextBlock Text="{Binding EmptyStateText}" Margin="0,12,0,0" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="15" FontWeight="SemiBold" />
+                            <TextBlock Text="Try clearing the filters or add a new guest profile." Margin="0,5,0,0" Foreground="{DynamicResource MutedTextBrush}" />
                         </StackPanel>
                     </Grid>
-
-                    <Grid Margin="0,12,0,0">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-
-                        <StackPanel Grid.Column="0" Margin="0,0,8,0">
-                            <TextBlock Text="Phone Number" Margin="0,0,0,6" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" />
-                            <TextBox Style="{StaticResource InputStyle}" Text="{Binding PhoneNumber, UpdateSourceTrigger=PropertyChanged}" />
-                        </StackPanel>
-
-                        <StackPanel Grid.Column="1" Margin="8,0,0,0">
-                            <TextBlock Text="Email" Margin="0,0,0,6" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" />
-                            <TextBox Style="{StaticResource InputStyle}" Text="{Binding Email, UpdateSourceTrigger=PropertyChanged}" />
-                        </StackPanel>
-                    </Grid>
-
-                    <TextBlock Text="Address" Margin="0,12,0,6" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" />
-                    <TextBox Style="{StaticResource InputStyle}" Text="{Binding Address, UpdateSourceTrigger=PropertyChanged}" />
-
-                    <Grid Margin="0,12,0,0">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-
-                        <StackPanel Grid.Column="0" Margin="0,0,8,0">
-                            <TextBlock Text="ID Type" Margin="0,0,0,6" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" />
-                            <TextBox Style="{StaticResource InputStyle}" Text="{Binding IdType, UpdateSourceTrigger=PropertyChanged}" />
-                        </StackPanel>
-
-                        <StackPanel Grid.Column="1" Margin="8,0,0,0">
-                            <TextBlock Text="ID Number" Margin="0,0,0,6" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" />
-                            <TextBox Style="{StaticResource InputStyle}" Text="{Binding IdNumber, UpdateSourceTrigger=PropertyChanged}" />
-                        </StackPanel>
-                    </Grid>
-
-                    <TextBlock Text="Notes" Margin="0,12,0,6" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" />
-                    <TextBox MinHeight="72"
-                             Padding="10"
-                             TextWrapping="Wrap"
-                             AcceptsReturn="True"
-                             BorderBrush="{DynamicResource BorderBrush}"
-                             BorderThickness="1"
-                             Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}" />
-
-                    <TextBlock Text="{Binding ErrorMessage}"
-                               Margin="0,10,0,0"
-                               Foreground="{DynamicResource DangerDarkBrush}"
-                               FontSize="12" />
-
-                    <StackPanel Orientation="Horizontal"
-                                HorizontalAlignment="Right"
-                                Margin="0,20,0,0">
-                        <Button Content="Cancel"
-                                Command="{Binding CancelCommand}"
-                                Style="{StaticResource LightButtonStyle}" />
-                        <Button Content="Save"
-                                Margin="10,0,0,0"
-                                Command="{Binding SaveCommand}"
-                                Style="{StaticResource PrimaryButtonStyle}" />
-                    </StackPanel>
-                </StackPanel>
+                </Grid>
             </Border>
         </Grid>
 
-        <Grid>
-            <Grid.Style>
-                <Style TargetType="Grid" BasedOn="{StaticResource ModalOverlayStyle}">
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding IsDeleteConfirmationOpen}" Value="True">
-                            <Setter Property="Visibility" Value="Visible" />
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </Grid.Style>
+        <!-- Guest profile modal -->
+        <Grid Background="{DynamicResource ModalOverlayBrush}" Visibility="{Binding IsGuestProfileOpen, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Border Width="1020" MaxHeight="690" Margin="30" Padding="22" Style="{StaticResource GuestGlassCardStyle}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Grid>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <Grid Width="84" Height="84">
+                            <Ellipse Fill="{DynamicResource PrimaryBrush}" />
+                            <TextBlock Text="{Binding ProfileGuest.Initials, Mode=OneWay}" Foreground="White" FontSize="24" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <Ellipse>
+                                <Ellipse.Style>
+                                    <Style TargetType="Ellipse">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Setter Property="Fill"><Setter.Value><ImageBrush ImageSource="{Binding ProfileGuest.ProfileImagePath, Mode=OneWay}" Stretch="UniformToFill" /></Setter.Value></Setter>
+                                        <Style.Triggers><DataTrigger Binding="{Binding ProfileGuest.HasPhoto, Mode=OneWay}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers>
+                                    </Style>
+                                </Ellipse.Style>
+                            </Ellipse>
+                        </Grid>
+                        <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding ProfileGuest.FullName, Mode=OneWay}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="24" FontWeight="Bold" />
+                            <TextBlock Text="{Binding ProfileGuest.GuestNumber, Mode=OneWay}" Margin="0,4,0,0" Foreground="{DynamicResource MutedTextBrush}" />
+                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                <Border Style="{StaticResource PriorityBadgeStyle}" DataContext="{Binding ProfileGuest}"><TextBlock Text="{Binding PriorityLabel}" Style="{StaticResource PriorityTextStyle}" /></Border>
+                                <Border Margin="8,0,0,0" Padding="10,5" CornerRadius="10" Background="{DynamicResource SuccessSoftBrush}" BorderBrush="{DynamicResource SuccessBrush}" BorderThickness="1">
+                                    <TextBlock Text="{Binding ProfileGuest.VerificationStatus, Mode=OneWay}" Foreground="{DynamicResource SuccessBrush}" FontSize="11" FontWeight="SemiBold" />
+                                </Border>
+                            </StackPanel>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Content="Reserve Room" Command="{Binding ReserveRoomCommand}" CommandParameter="{Binding ProfileGuest}" Style="{StaticResource GuestPrimaryButtonStyle}" Margin="0,0,8,0" />
+                            <Button Content="Reserve Rental" Command="{Binding ReserveRentalCommand}" CommandParameter="{Binding ProfileGuest}" Style="{StaticResource GuestSecondaryButtonStyle}" Margin="0,0,8,0" />
+                            <Button Content="Close" Command="{Binding CloseGuestProfileCommand}" Style="{StaticResource GuestSecondaryButtonStyle}" />
+                        </StackPanel>
+                    </Grid>
 
-            <Border Width="380"
-                    Padding="24"
-                    Background="{DynamicResource SurfaceBrush}"
-                    CornerRadius="16"
-                    BorderBrush="{DynamicResource BorderBrush}"
-                    BorderThickness="1"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center">
+                    <Border Grid.Row="1" Margin="0,18,0,14" Background="{DynamicResource SurfaceMutedBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="2">
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="Overview" Command="{Binding SelectProfileTabCommand}" CommandParameter="Overview">
+                                <Button.Style><Style TargetType="Button" BasedOn="{StaticResource ProfileTabStyle}"><Style.Triggers><DataTrigger Binding="{Binding SelectedProfileTab}" Value="Overview"><Setter Property="Foreground" Value="{DynamicResource AccentBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" /></DataTrigger></Style.Triggers></Style></Button.Style>
+                            </Button>
+                            <Button Content="Room Stays" Command="{Binding SelectProfileTabCommand}" CommandParameter="Room Stays">
+                                <Button.Style><Style TargetType="Button" BasedOn="{StaticResource ProfileTabStyle}"><Style.Triggers><DataTrigger Binding="{Binding SelectedProfileTab}" Value="Room Stays"><Setter Property="Foreground" Value="{DynamicResource AccentBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" /></DataTrigger></Style.Triggers></Style></Button.Style>
+                            </Button>
+                            <Button Content="Rentals" Command="{Binding SelectProfileTabCommand}" CommandParameter="Rentals">
+                                <Button.Style><Style TargetType="Button" BasedOn="{StaticResource ProfileTabStyle}"><Style.Triggers><DataTrigger Binding="{Binding SelectedProfileTab}" Value="Rentals"><Setter Property="Foreground" Value="{DynamicResource AccentBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" /></DataTrigger></Style.Triggers></Style></Button.Style>
+                            </Button>
+                            <Button Content="Payments" Command="{Binding SelectProfileTabCommand}" CommandParameter="Payments">
+                                <Button.Style><Style TargetType="Button" BasedOn="{StaticResource ProfileTabStyle}"><Style.Triggers><DataTrigger Binding="{Binding SelectedProfileTab}" Value="Payments"><Setter Property="Foreground" Value="{DynamicResource AccentBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" /></DataTrigger></Style.Triggers></Style></Button.Style>
+                            </Button>
+                        </StackPanel>
+                    </Border>
+
+                    <Grid Grid.Row="2">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <Grid>
+                                <Grid>
+                                    <Grid.Style><Style TargetType="Grid"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding SelectedProfileTab}" Value="Overview"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></Grid.Style>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                    <StackPanel Margin="0,0,8,0">
+                                        <Border Style="{StaticResource GuestGlassCardStyle}" Margin="0,0,0,10">
+                                            <StackPanel>
+                                                <TextBlock Text="CONTACT &amp; IDENTIFICATION" Foreground="{DynamicResource AccentBrush}" FontSize="11" FontWeight="Bold" />
+                                                <TextBlock Text="{Binding ProfileGuest.PhoneNumber, Mode=OneWay}" Margin="0,10,0,0" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" />
+                                                <TextBlock Text="{Binding ProfileGuest.ContactEmailDisplay, Mode=OneWay}" Margin="0,4,0,0" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                <TextBlock Text="{Binding ProfileGuest.LocationDisplay, Mode=OneWay}" Margin="0,4,0,0" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                                                <TextBlock Margin="0,10,0,0" Foreground="{DynamicResource TextPrimaryBrush}"><Run Text="ID: "/><Run Text="{Binding ProfileGuest.IdType, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding ProfileGuest.IdNumber, Mode=OneWay}"/></TextBlock>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Style="{StaticResource GuestGlassCardStyle}">
+                                            <StackPanel>
+                                                <TextBlock Text="NOTES &amp; ASSISTANCE" Foreground="{DynamicResource AccentBrush}" FontSize="11" FontWeight="Bold" />
+                                                <TextBlock Text="{Binding ProfileGuest.AssistanceNotes, Mode=OneWay}" Margin="0,10,0,0" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" />
+                                                <TextBlock Text="{Binding ProfileGuest.Notes, Mode=OneWay}" Margin="0,8,0,0" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                                        <Border Style="{StaticResource GuestGlassCardStyle}" Margin="0,0,0,10">
+                                            <StackPanel>
+                                                <TextBlock Text="CURRENT ACTIVITY" Foreground="{DynamicResource AccentBrush}" FontSize="11" FontWeight="Bold" />
+                                                <TextBlock Text="{Binding ProfileGuest.CurrentRoomDisplay, Mode=OneWay}" Margin="0,10,0,0" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="16" FontWeight="Bold" />
+                                                <TextBlock Text="{Binding ProfileGuest.CurrentStayWindowDisplay, Mode=OneWay}" Margin="0,5,0,0" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                <TextBlock Text="{Binding ProfileGuest.NextArrivalDisplay, Mode=OneWay}" Margin="0,8,0,0" Foreground="{DynamicResource WarningBrush}" />
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Style="{StaticResource GuestGlassCardStyle}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                                <StackPanel><TextBlock Text="TOTAL ACTIVITY" Foreground="{DynamicResource MutedTextBrush}" FontSize="10" /><TextBlock Text="{Binding ProfileGuest.ActivitySummary, Mode=OneWay}" Margin="0,6,0,0" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="Bold" /></StackPanel>
+                                                <StackPanel Grid.Column="1"><TextBlock Text="OUTSTANDING BALANCE" Foreground="{DynamicResource MutedTextBrush}" FontSize="10" /><TextBlock Text="{Binding ProfileGuest.OutstandingBalanceDisplay, Mode=OneWay}" Margin="0,6,0,0" Foreground="{DynamicResource AccentBrush}" FontWeight="Bold" /></StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </StackPanel>
+                                </Grid>
+
+                                <ItemsControl ItemsSource="{Binding ProfileRoomStays}">
+                                    <ItemsControl.Style><Style TargetType="ItemsControl"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding SelectedProfileTab}" Value="Room Stays"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></ItemsControl.Style>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type models:Reservation}">
+                                            <Border Style="{StaticResource GuestGlassCardStyle}" Margin="0,0,0,10">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="220" /><ColumnDefinition Width="160" /></Grid.ColumnDefinitions>
+                                                    <StackPanel><TextBlock Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="Bold"><Run Text="Room "/><Run Text="{Binding RoomNumber}"/><Run Text=" · "/><Run Text="{Binding RoomType}"/></TextBlock><TextBlock Text="{Binding StayDurationDisplay}" Margin="0,4,0,0" Foreground="{DynamicResource MutedTextBrush}" /></StackPanel>
+                                                    <StackPanel Grid.Column="1"><TextBlock Text="{Binding CheckInTimestampDisplay}" Foreground="{DynamicResource TextPrimaryBrush}" /><TextBlock Text="{Binding CheckOutTimestampDisplay}" Margin="0,4,0,0" Foreground="{DynamicResource TextSecondaryBrush}" /></StackPanel>
+                                                    <StackPanel Grid.Column="2"><TextBlock Text="{Binding Status}" Foreground="{DynamicResource AccentBrush}" FontWeight="Bold" HorizontalAlignment="Right" /><TextBlock Text="{Binding BalanceDisplay, StringFormat='Balance {0}'}" Margin="0,4,0,0" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Right" /></StackPanel>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <Grid>
+                                    <Grid.Style><Style TargetType="Grid"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding SelectedProfileTab}" Value="Rentals"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></Grid.Style>
+                                    <ItemsControl ItemsSource="{Binding ProfileRentalActivities}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate DataType="{x:Type models:GuestActivityRecord}">
+                                                <Border Style="{StaticResource GuestGlassCardStyle}" Margin="0,0,0,10">
+                                                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="180" /><ColumnDefinition Width="140" /></Grid.ColumnDefinitions><StackPanel><TextBlock Text="{Binding Title}" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="Bold" /><TextBlock Text="{Binding Subtitle}" Margin="0,4,0,0" Foreground="{DynamicResource TextSecondaryBrush}" /></StackPanel><StackPanel Grid.Column="1"><TextBlock Text="{Binding DateText}" Foreground="{DynamicResource TextPrimaryBrush}" /><TextBlock Text="{Binding Status}" Margin="0,4,0,0" Foreground="{DynamicResource AccentBrush}" /></StackPanel><TextBlock Grid.Column="2" Text="{Binding AmountText}" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center" /></Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <TextBlock Text="No rental activity is available for this guest." Foreground="{DynamicResource MutedTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding HasProfileRentalActivities}" Value="False"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+                                    </TextBlock>
+                                </Grid>
+
+                                <ItemsControl ItemsSource="{Binding ProfilePayments}">
+                                    <ItemsControl.Style><Style TargetType="ItemsControl"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding SelectedProfileTab}" Value="Payments"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></ItemsControl.Style>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type models:Payment}">
+                                            <Border Style="{StaticResource GuestGlassCardStyle}" Margin="0,0,0,10">
+                                                <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="180" /><ColumnDefinition Width="160" /></Grid.ColumnDefinitions><StackPanel><TextBlock Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="Bold"><Run Text="Room "/><Run Text="{Binding RoomNumber}"/></TextBlock><TextBlock Text="{Binding PaymentMethod}" Margin="0,4,0,0" Foreground="{DynamicResource TextSecondaryBrush}" /></StackPanel><StackPanel Grid.Column="1"><TextBlock Text="{Binding PaymentDate, StringFormat='MMM dd, yyyy'}" Foreground="{DynamicResource TextPrimaryBrush}" /><TextBlock Text="{Binding ReferenceNumber}" Margin="0,4,0,0" Foreground="{DynamicResource MutedTextBrush}" /></StackPanel><TextBlock Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource SuccessBrush}" FontSize="16" FontWeight="Bold"><Run Text="P"/><Run Text="{Binding Amount, StringFormat=N2}"/></TextBlock></Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Grid>
+                        </ScrollViewer>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Add/Edit modal -->
+        <Grid Background="{DynamicResource ModalOverlayBrush}" Visibility="{Binding IsGuestFormOpen, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Border Width="760" MaxHeight="720" Margin="30" Padding="24" Style="{StaticResource GuestGlassCardStyle}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Grid>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                    <TextBlock Text="{Binding FormTitle}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="22" FontWeight="Bold" />
+                    <ScrollViewer Grid.Row="1" Margin="0,18,0,0" VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="0,0,10,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="160" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                <Grid Width="120" Height="120" HorizontalAlignment="Left">
+                                    <Border Background="{DynamicResource SurfaceMutedBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="60" />
+                                    <TextBlock Text="&#xE77B;" FontFamily="Segoe MDL2 Assets" Foreground="{DynamicResource MutedTextBrush}" FontSize="34" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <Ellipse>
+                                        <Ellipse.Style><Style TargetType="Ellipse"><Setter Property="Visibility" Value="Collapsed" /><Setter Property="Fill"><Setter.Value><ImageBrush ImageSource="{Binding ProfileImagePath}" Stretch="UniformToFill" /></Setter.Value></Setter><Style.Triggers><DataTrigger Binding="{Binding HasProfileImage}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></Ellipse.Style>
+                                    </Ellipse>
+                                </Grid>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="Profile photo" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" />
+                                    <TextBlock Text="Upload a JPG or PNG image. The file is copied to the local application profile folder." Margin="0,5,0,10" Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap" />
+                                    <StackPanel Orientation="Horizontal"><Button Content="Upload Photo" Click="UploadGuestPhotoButton_Click" Style="{StaticResource GuestSecondaryButtonStyle}" Margin="0,0,8,0" /><Button Content="Remove" Command="{Binding RemoveProfileImageCommand}" Style="{StaticResource GuestSecondaryButtonStyle}" /></StackPanel>
+                                </StackPanel>
+                            </Grid>
+
+                            <Grid Margin="0,18,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><StackPanel Margin="0,0,8,0"><TextBlock Text="First Name" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" /><TextBox Text="{Binding FirstName, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource GuestTextBoxStyle}" Margin="0,5,0,0" /></StackPanel><StackPanel Grid.Column="1" Margin="8,0,0,0"><TextBlock Text="Last Name" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" /><TextBox Text="{Binding LastName, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource GuestTextBoxStyle}" Margin="0,5,0,0" /></StackPanel></Grid>
+                            <Grid Margin="0,12,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><StackPanel Margin="0,0,8,0"><TextBlock Text="Phone Number" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" /><TextBox Text="{Binding PhoneNumber, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource GuestTextBoxStyle}" Margin="0,5,0,0" /></StackPanel><StackPanel Grid.Column="1" Margin="8,0,0,0"><TextBlock Text="Email" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" /><TextBox Text="{Binding Email, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource GuestTextBoxStyle}" Margin="0,5,0,0" /></StackPanel></Grid>
+                            <TextBlock Text="Address" Margin="0,12,0,0" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" /><TextBox Text="{Binding Address, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource GuestTextBoxStyle}" Margin="0,5,0,0" />
+                            <Grid Margin="0,12,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><StackPanel Margin="0,0,8,0"><TextBlock Text="ID Type" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" /><TextBox Text="{Binding IdType, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource GuestTextBoxStyle}" Margin="0,5,0,0" /></StackPanel><StackPanel Grid.Column="1" Margin="8,0,0,0"><TextBlock Text="ID Number" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" /><TextBox Text="{Binding IdNumber, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource GuestTextBoxStyle}" Margin="0,5,0,0" /></StackPanel></Grid>
+                            <Grid Margin="0,12,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="220" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><StackPanel Margin="0,0,8,0"><TextBlock Text="Guest Type" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" /><ComboBox ItemsSource="{Binding GuestTypes}" SelectedItem="{Binding GuestType}" Style="{StaticResource GuestComboBoxStyle}" Margin="0,5,0,0" /></StackPanel><StackPanel Grid.Column="1" Margin="8,0,0,0"><TextBlock Text="Assistance Requirements" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" /><TextBox Text="{Binding AssistanceNotes, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource GuestTextBoxStyle}" Margin="0,5,0,0" /></StackPanel></Grid>
+                            <TextBlock Text="Notes" Margin="0,12,0,0" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" /><TextBox Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}" MinHeight="82" Padding="12" AcceptsReturn="True" TextWrapping="Wrap" Background="{DynamicResource InputBackgroundBrush}" Foreground="{DynamicResource InputForegroundBrush}" BorderBrush="{DynamicResource InputBorderBrush}" BorderThickness="1" Margin="0,5,0,0" />
+                            <TextBlock Text="{Binding ErrorMessage}" Margin="0,10,0,0" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </ScrollViewer>
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0"><Button Content="Cancel" Command="{Binding CancelCommand}" Style="{StaticResource GuestSecondaryButtonStyle}" /><Button Content="Save Guest" Command="{Binding SaveCommand}" Style="{StaticResource GuestPrimaryButtonStyle}" Margin="10,0,0,0" /></StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Delete confirmation -->
+        <Grid Background="{DynamicResource ModalOverlayBrush}" Visibility="{Binding IsDeleteConfirmationOpen, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Border Width="430" Padding="24" Style="{StaticResource GuestGlassCardStyle}" HorizontalAlignment="Center" VerticalAlignment="Center">
                 <StackPanel>
-                    <TextBlock Text="Delete Guest"
-                               Foreground="{DynamicResource TextPrimaryBrush}"
-                               FontSize="22"
-                               FontWeight="SemiBold" />
-                    <TextBlock Margin="0,10,0,0"
-                               Text="Are you sure you want to delete this guest?"
-                               Foreground="{DynamicResource MutedTextBrush}"
-                               TextWrapping="Wrap" />
-                    <TextBlock Margin="0,8,0,0"
-                               Foreground="{DynamicResource TextPrimaryBrush}"
-                               FontWeight="SemiBold">
-                        <TextBlock.Text>
-                            <MultiBinding StringFormat="{}{0} {1}">
-                                <Binding Path="SelectedGuest.FirstName" />
-                                <Binding Path="SelectedGuest.LastName" />
-                            </MultiBinding>
-                        </TextBlock.Text>
-                    </TextBlock>
-
-                    <StackPanel Orientation="Horizontal"
-                                HorizontalAlignment="Right"
-                                Margin="0,22,0,0">
-                        <Button Content="Cancel"
-                                Command="{Binding CancelCommand}"
-                                Style="{StaticResource LightButtonStyle}" />
-                        <Button Content="Delete"
-                                Margin="10,0,0,0"
-                                Command="{Binding ConfirmDeleteCommand}"
-                                Style="{StaticResource DangerButtonStyle}" />
-                    </StackPanel>
+                    <TextBlock Text="Delete Guest" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="22" FontWeight="Bold" />
+                    <TextBlock Text="This removes the guest profile. Existing linked records may prevent deletion depending on database rules." Margin="0,10,0,0" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding SelectedGuest.FullName}" Margin="0,12,0,0" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="Bold" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0"><Button Content="Cancel" Command="{Binding CancelCommand}" Style="{StaticResource GuestSecondaryButtonStyle}" /><Button Content="Delete" Command="{Binding ConfirmDeleteCommand}" Style="{StaticResource GuestDangerButtonStyle}" Margin="10,0,0,0" /></StackPanel>
                 </StackPanel>
             </Border>
         </Grid>

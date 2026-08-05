@@ -14,10 +14,18 @@ public partial class RoomsView : UserControl
 {
     private readonly RoomImageService _roomImageService = new();
 
+    // INTEGRATED_ROOM_RENTAL_RESERVATIONS_V1:RoomsView-constructor
     public RoomsView()
+        : this(0)
+    {
+    }
+
+    public RoomsView(int initialTab)
     {
         InitializeComponent();
-        DataContext = new RoomsViewModel();
+        RoomsViewModel viewModel = new();
+        viewModel.SelectedWorkspaceTab = initialTab == 1 ? 1 : 0;
+        DataContext = viewModel;
     }
 
     private void UploadRoomPhotoButton_Click(object sender, RoutedEventArgs e)

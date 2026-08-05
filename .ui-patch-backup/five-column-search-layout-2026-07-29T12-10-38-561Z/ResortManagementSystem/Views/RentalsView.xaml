@@ -1,0 +1,262 @@
+<UserControl x:Class="ResortManagementSystem.Views.RentalsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:models="clr-namespace:ResortManagementSystem.Models">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter" />
+
+        <Style x:Key="RentalCardStyle" TargetType="Border" BasedOn="{StaticResource CyberGlassCardStyle}">
+            <Setter Property="Width" Value="300" />
+            <Setter Property="MinHeight" Value="380" />
+            <Setter Property="Margin" Value="0,0,12,12" />
+            <Setter Property="RenderTransformOrigin" Value="0.5,0.5" />
+            <Setter Property="RenderTransform"><Setter.Value><ScaleTransform /></Setter.Value></Setter>
+            <Style.Triggers>
+                <EventTrigger RoutedEvent="MouseEnter"><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1.015" Duration="0:0:0.14" /><DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1.015" Duration="0:0:0.14" /></Storyboard></BeginStoryboard></EventTrigger>
+                <EventTrigger RoutedEvent="MouseLeave"><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.14" /><DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.14" /></Storyboard></BeginStoryboard></EventTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="RentalStatusBadgeStyle" TargetType="Border">
+            <Setter Property="Padding" Value="10,5" />
+            <Setter Property="CornerRadius" Value="11" />
+            <Setter Property="Background" Value="{DynamicResource StatusAvailableSoftBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource StatusAvailableBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding EffectiveStatus}" Value="Occupied"><Setter Property="Background" Value="{DynamicResource StatusOccupiedSoftBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource StatusOccupiedBrush}" /></DataTrigger>
+                <DataTrigger Binding="{Binding EffectiveStatus}" Value="Reserved"><Setter Property="Background" Value="{DynamicResource StatusReservedSoftBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource StatusReservedBrush}" /></DataTrigger>
+                <DataTrigger Binding="{Binding EffectiveStatus}" Value="Maintenance"><Setter Property="Background" Value="{DynamicResource StatusMaintenanceSoftBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource StatusMaintenanceBrush}" /></DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="RentalStatusTextStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource StatusAvailableBrush}" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding EffectiveStatus}" Value="Occupied"><Setter Property="Foreground" Value="{DynamicResource StatusOccupiedBrush}" /></DataTrigger>
+                <DataTrigger Binding="{Binding EffectiveStatus}" Value="Reserved"><Setter Property="Foreground" Value="{DynamicResource StatusReservedBrush}" /></DataTrigger>
+                <DataTrigger Binding="{Binding EffectiveStatus}" Value="Maintenance"><Setter Property="Foreground" Value="{DynamicResource StatusMaintenanceBrush}" /></DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Background="{DynamicResource AppBackgroundBrush}">
+        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+
+        <!-- COMPACT_OPERATIONS_FILTER_LAYOUT_V1:RENTALS -->
+        <Border Grid.Row="0"
+                Style="{StaticResource CyberGlassCardStyle}"
+                Margin="0,0,0,12"
+                Padding="18">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="RENTAL OPERATIONS"
+                                   Foreground="{DynamicResource AccentBrush}"
+                                   FontSize="12"
+                                   FontWeight="Bold" />
+                        <TextBlock Text="Live Asset Availability"
+                                   Margin="0,4,0,0"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                   FontSize="24"
+                                   FontWeight="Bold" />
+                        <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                            <Ellipse Width="7" Height="7" Fill="{DynamicResource SuccessBrush}" Margin="0,0,8,0" />
+                            <TextBlock Text="{Binding LastUpdatedText}"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       FontSize="12" />
+                        </StackPanel>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Content="Refresh"
+                                Command="{Binding RefreshAssetsCommand}"
+                                Style="{StaticResource CyberSecondaryButtonStyle}"
+                                Margin="0,0,10,0" />
+                        <Button Command="{Binding AddAssetCommand}"
+                                Style="{StaticResource CyberPrimaryButtonStyle}">
+                            <TextBlock Text="+ Add Rental Asset"
+                                       Foreground="{DynamicResource OnPrimaryBrush}"
+                                       FontWeight="Bold" />
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+                <Border Grid.Row="1"
+                        Margin="0,15,0,0"
+                        Padding="13"
+                        Background="{DynamicResource GlassHighlightBrush}"
+                        BorderBrush="{DynamicResource CyberBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="13">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="140" />
+                            <ColumnDefinition Width="2.3*" />
+                            <ColumnDefinition Width="1.25*" />
+                            <ColumnDefinition Width="1.25*" />
+                            <ColumnDefinition Width="1.25*" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
+                            <TextBlock Text="FILTER MATRIX"
+                                       Foreground="{DynamicResource AccentBrush}"
+                                       FontSize="11"
+                                       FontWeight="Bold" />
+                            <TextBlock Text="Refine assets"
+                                       Margin="0,3,0,0"
+                                       Foreground="{DynamicResource MutedTextBrush}"
+                                       FontSize="10" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" Margin="0,0,10,0">
+                            <TextBlock Text="Search" Style="{StaticResource CyberFieldLabelStyle}" />
+                            <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource CyberTextBoxStyle}"
+                                     Margin="0,5,0,0" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Margin="0,0,10,0">
+                            <TextBlock Text="Availability" Style="{StaticResource CyberFieldLabelStyle}" />
+                            <ComboBox ItemsSource="{Binding StatusFilters}"
+                                      SelectedItem="{Binding SelectedStatusFilter}"
+                                      Style="{StaticResource CyberComboBoxStyle}"
+                                      Margin="0,5,0,0" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="3" Margin="0,0,10,0">
+                            <TextBlock Text="Asset type" Style="{StaticResource CyberFieldLabelStyle}" />
+                            <ComboBox ItemsSource="{Binding AssetTypeFilters}"
+                                      SelectedItem="{Binding SelectedAssetTypeFilter}"
+                                      Style="{StaticResource CyberComboBoxStyle}"
+                                      Margin="0,5,0,0" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="4">
+                            <TextBlock Text="Rate type" Style="{StaticResource CyberFieldLabelStyle}" />
+                            <ComboBox ItemsSource="{Binding RateTypeFilters}"
+                                      SelectedItem="{Binding SelectedRateTypeFilter}"
+                                      Style="{StaticResource CyberComboBoxStyle}"
+                                      Margin="0,5,0,0" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1">
+
+            
+
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl ItemsSource="{Binding Assets}">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type models:RentalAsset}">
+                            <Border Style="{StaticResource RentalCardStyle}" Cursor="Hand" ToolTip="Click for status, guest assignment, and booking actions" PreviewMouseLeftButtonUp="RentalCard_PreviewMouseLeftButtonUp">
+                                <Grid>
+                                    <Grid.RowDefinitions><RowDefinition Height="118" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                                    <Border Grid.Row="0" CornerRadius="14" Background="{DynamicResource SurfaceMutedBrush}" ClipToBounds="True">
+                                        <Grid>
+                                            <Image Source="{Binding ImagePath}" Stretch="UniformToFill" Visibility="{Binding HasImage, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                            <Border Background="#66020617">
+                                                <Border.Style><Style TargetType="Border"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding HasImage}" Value="False"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></Border.Style>
+                                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"><TextBlock Text="&#xE7B8;" FontFamily="Segoe MDL2 Assets" Foreground="{DynamicResource AccentBrush}" FontSize="36" HorizontalAlignment="Center" /><TextBlock Text="RENTAL VISUAL" Margin="0,7,0,0" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" FontWeight="Bold" /></StackPanel>
+                                            </Border>
+                                            <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="10" Style="{StaticResource RentalStatusBadgeStyle}"><TextBlock Text="{Binding EffectiveStatus}" Style="{StaticResource RentalStatusTextStyle}" /></Border>
+                                        </Grid>
+                                    </Border>
+
+                                    <StackPanel Grid.Row="1" Margin="0,15,0,0">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                            <StackPanel><TextBlock Text="{Binding Name}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="20" FontWeight="Bold" /><TextBlock Text="{Binding AssetType}" Margin="0,3,0,0" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" /></StackPanel>
+                                            <StackPanel Grid.Column="1" HorizontalAlignment="Right"><TextBlock Text="{Binding RateDisplay}" Foreground="{DynamicResource AccentBrush}" FontSize="18" FontWeight="Bold" HorizontalAlignment="Right" /><TextBlock Text="{Binding RateSuffix}" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" HorizontalAlignment="Right" /></StackPanel>
+                                        </Grid>
+                                        <WrapPanel Margin="0,12,0,5"><Border Style="{StaticResource CyberChipStyle}" Margin="0,0,7,7"><TextBlock Text="{Binding CapacityDisplay}" /></Border><Border Style="{StaticResource CyberChipStyle}" Margin="0,0,7,7"><TextBlock Text="{Binding MinimumRentalDisplay}" /></Border></WrapPanel>
+                                        <Border Margin="0,5,0,10" Padding="11" CornerRadius="11" Background="{DynamicResource GlassHighlightBrush}" BorderBrush="{DynamicResource CyberBorderBrush}" BorderThickness="1">
+                                            <Border.Style><Style TargetType="Border"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding HasActiveBooking}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></Border.Style>
+                                            <StackPanel><TextBlock Text="{Binding ActiveBookingStatus}" Foreground="{DynamicResource AccentBrush}" FontSize="10" FontWeight="Bold" /><TextBlock Text="{Binding ActiveGuestDisplay}" Margin="0,4,0,0" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" /><TextBlock Text="{Binding ActiveWindowDisplay}" Margin="0,3,0,0" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" TextWrapping="Wrap" /></StackPanel>
+                                        </Border>
+                                        <TextBlock Text="{Binding Description}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" MaxHeight="38" />
+                                        <Grid Margin="0,13,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><Button Command="{Binding DataContext.OpenQuickActionsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" Style="{StaticResource CyberPrimaryButtonStyle}" Height="34"><TextBlock Text="Quick Actions" Foreground="{DynamicResource OnPrimaryBrush}" FontWeight="Bold" /></Button><Button Grid.Column="1" Content="Edit" Command="{Binding DataContext.EditAssetCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" Style="{StaticResource CyberSecondaryButtonStyle}" Height="34" Margin="8,0,0,0" /><Button Grid.Column="2" Content="Delete" Command="{Binding DataContext.DeleteAssetCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" Style="{StaticResource CyberDangerButtonStyle}" Height="34" Margin="8,0,0,0" /></Grid>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Grid>
+
+        <!-- Quick actions modal -->
+        <Grid Grid.RowSpan="2" Background="{DynamicResource ModalOverlayBrush}" Panel.ZIndex="30">
+            <Grid.Style><Style TargetType="Grid"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding IsQuickActionsOpen}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></Grid.Style>
+            <Border Width="700" Style="{StaticResource CyberModalCardStyle}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel>
+                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><StackPanel><TextBlock Text="QUICK RENTAL ACTIONS" Foreground="{DynamicResource AccentBrush}" FontSize="12" FontWeight="Bold" /><TextBlock Text="{Binding QuickAsset.DisplayName}" Margin="0,6,0,0" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="25" FontWeight="Bold" /><TextBlock Text="{Binding QuickAsset.ActiveBookingMessage}" Margin="0,5,0,0" Foreground="{DynamicResource TextSecondaryBrush}" /></StackPanel><Button Grid.Column="1" Content="Close" Command="{Binding CloseQuickActionsCommand}" Style="{StaticResource CyberSecondaryButtonStyle}" /></Grid>
+                    <Border Margin="0,18,0,0" Padding="16" Background="{DynamicResource GlassHighlightBrush}" BorderBrush="{DynamicResource CyberBorderBrush}" BorderThickness="1" CornerRadius="14">
+                        <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><StackPanel><TextBlock Text="{Binding QuickAsset.ActiveGuestDisplay}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="19" FontWeight="Bold" /><TextBlock Text="{Binding QuickAsset.ActiveWindowDisplay}" Margin="0,5,0,0" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" /><TextBlock Text="{Binding QuickAsset.ActiveGuestContact}" Margin="0,4,0,0" Foreground="{DynamicResource MutedTextBrush}" /></StackPanel><Border Grid.Column="1" Style="{StaticResource RentalStatusBadgeStyle}" DataContext="{Binding QuickAsset}" VerticalAlignment="Top"><TextBlock Text="{Binding EffectiveStatus}" Style="{StaticResource RentalStatusTextStyle}" /></Border></Grid>
+                    </Border>
+                    <WrapPanel Margin="0,18,0,0">
+                        <Button Command="{Binding OpenBookingCommand}" CommandParameter="{Binding QuickAsset}" Style="{StaticResource CyberPrimaryButtonStyle}" Margin="0,0,8,8"><TextBlock Text="New Booking / Assign Guest" Foreground="{DynamicResource OnPrimaryBrush}" FontWeight="Bold" /></Button>
+                        <Button Content="Check In" Command="{Binding CheckInCommand}" CommandParameter="{Binding QuickAsset}" Margin="0,0,8,8"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource CyberSuccessButtonStyle}"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding QuickAsset.CanCheckIn}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></Button.Style></Button>
+                        <Button Content="Check Out" Command="{Binding CheckOutCommand}" CommandParameter="{Binding QuickAsset}" Margin="0,0,8,8"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource CyberWarningButtonStyle}"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding QuickAsset.CanCheckOut}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></Button.Style></Button>
+                        <Button Content="Cancel Reservation" Command="{Binding CancelReservationCommand}" CommandParameter="{Binding QuickAsset}" Style="{StaticResource CyberDangerButtonStyle}" Margin="0,0,8,8" />
+                        <Button Content="Mark Available" Command="{Binding MarkAvailableCommand}" CommandParameter="{Binding QuickAsset}" Style="{StaticResource CyberSecondaryButtonStyle}" Margin="0,0,8,8" />
+                        <Button Content="Maintenance" Command="{Binding MarkMaintenanceCommand}" CommandParameter="{Binding QuickAsset}" Style="{StaticResource CyberSecondaryButtonStyle}" Margin="0,0,8,8" />
+                    </WrapPanel>
+                    <TextBlock Text="{Binding ActionMessage}" Margin="0,10,0,0" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Asset form modal -->
+        <Grid Grid.RowSpan="2" Background="{DynamicResource ModalOverlayBrush}" Panel.ZIndex="31">
+            <Grid.Style><Style TargetType="Grid"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding IsAssetFormOpen}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></Grid.Style>
+            <Border Width="720" Style="{StaticResource CyberModalCardStyle}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <ScrollViewer MaxHeight="700" VerticalScrollBarVisibility="Auto"><StackPanel>
+                    <TextBlock Text="{Binding AssetFormTitle}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="24" FontWeight="Bold" />
+                    <Grid Margin="0,18,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="180" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><Border Width="160" Height="115" Background="{DynamicResource SurfaceMutedBrush}" BorderBrush="{DynamicResource CyberBorderBrush}" BorderThickness="1" CornerRadius="12" ClipToBounds="True"><Grid><Image Source="{Binding ImagePath}" Stretch="UniformToFill" Visibility="{Binding HasAssetImage, Converter={StaticResource BoolToVisibilityConverter}}" /><TextBlock Text="No image" Foreground="{DynamicResource MutedTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" /></Grid></Border><StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="Asset photo" Style="{StaticResource CyberFieldLabelStyle}" /><StackPanel Orientation="Horizontal" Margin="0,8,0,0"><Button Click="UploadRentalPhotoButton_Click" Style="{StaticResource CyberPrimaryButtonStyle}"><TextBlock Text="Upload Photo" Foreground="{DynamicResource OnPrimaryBrush}" FontWeight="Bold" /></Button><Button Content="Remove" Command="{Binding RemovePhotoCommand}" Style="{StaticResource CyberSecondaryButtonStyle}" Margin="8,0,0,0" /></StackPanel></StackPanel></Grid>
+                    <Grid Margin="0,16,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><StackPanel Margin="0,0,8,0"><TextBlock Text="Asset name" Style="{StaticResource CyberFieldLabelStyle}" /><TextBox Text="{Binding AssetName, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource CyberTextBoxStyle}" Margin="0,6,0,0" /></StackPanel><StackPanel Grid.Column="1" Margin="8,0,0,0"><TextBlock Text="Asset type" Style="{StaticResource CyberFieldLabelStyle}" /><TextBox Text="{Binding AssetType, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource CyberTextBoxStyle}" Margin="0,6,0,0" /></StackPanel></Grid>
+                    <Grid Margin="0,12,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><StackPanel Margin="0,0,8,0"><TextBlock Text="Rate type" Style="{StaticResource CyberFieldLabelStyle}" /><ComboBox ItemsSource="{Binding RateTypes}" SelectedItem="{Binding RateType}" Style="{StaticResource CyberComboBoxStyle}" Margin="0,6,0,0" /></StackPanel><StackPanel Grid.Column="1" Margin="8,0"><TextBlock Text="Rate amount" Style="{StaticResource CyberFieldLabelStyle}" /><TextBox Text="{Binding RateAmount, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource CyberTextBoxStyle}" Margin="0,6,0,0" /></StackPanel><StackPanel Grid.Column="2" Margin="8,0,0,0"><TextBlock Text="Minimum units" Style="{StaticResource CyberFieldLabelStyle}" /><TextBox Text="{Binding MinimumUnits, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource CyberTextBoxStyle}" Margin="0,6,0,0" /></StackPanel></Grid>
+                    <Grid Margin="0,12,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><StackPanel Margin="0,0,8,0"><TextBlock Text="Capacity" Style="{StaticResource CyberFieldLabelStyle}" /><TextBox Text="{Binding Capacity, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource CyberTextBoxStyle}" Margin="0,6,0,0" /></StackPanel><StackPanel Grid.Column="1" Margin="8,0,0,0"><TextBlock Text="Operational status" Style="{StaticResource CyberFieldLabelStyle}" /><ComboBox ItemsSource="{Binding OperationalStatuses}" SelectedItem="{Binding AssetStatus}" Style="{StaticResource CyberComboBoxStyle}" Margin="0,6,0,0" /></StackPanel></Grid>
+                    <TextBlock Text="Description" Style="{StaticResource CyberFieldLabelStyle}" Margin="0,12,0,0" /><TextBox Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource CyberTextAreaStyle}" Margin="0,6,0,0" MinHeight="60" />
+                    <TextBlock Text="Amenities" Style="{StaticResource CyberFieldLabelStyle}" Margin="0,12,0,0" /><TextBox Text="{Binding Amenities, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource CyberTextAreaStyle}" Margin="0,6,0,0" MinHeight="55" />
+                    <TextBlock Text="Rental rules" Style="{StaticResource CyberFieldLabelStyle}" Margin="0,12,0,0" /><TextBox Text="{Binding RentalRules, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource CyberTextAreaStyle}" Margin="0,6,0,0" MinHeight="65" />
+                    <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource DangerBrush}" Margin="0,12,0,0" TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0"><Button Content="Cancel" Command="{Binding CancelCommand}" Style="{StaticResource CyberSecondaryButtonStyle}" /><Button Command="{Binding SaveAssetCommand}" Style="{StaticResource CyberPrimaryButtonStyle}" Margin="10,0,0,0"><TextBlock Text="Save Asset" Foreground="{DynamicResource OnPrimaryBrush}" FontWeight="Bold" /></Button></StackPanel>
+                </StackPanel></ScrollViewer>
+            </Border>
+        </Grid>
+
+        <!-- Booking form modal -->
+        <Grid Grid.RowSpan="2" Background="{DynamicResource ModalOverlayBrush}" Panel.ZIndex="32">
+            <Grid.Style><Style TargetType="Grid"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding IsBookingFormOpen}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></Grid.Style>
+            <Border Width="680" Style="{StaticResource CyberModalCardStyle}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <ScrollViewer MaxHeight="690" VerticalScrollBarVisibility="Auto"><StackPanel>
+                    <TextBlock Text="CREATE RENTAL BOOKING" Foreground="{DynamicResource AccentBrush}" FontSize="12" FontWeight="Bold" /><TextBlock Text="{Binding SelectedAsset.DisplayName}" Margin="0,6,0,0" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="24" FontWeight="Bold" /><TextBlock Text="{Binding BookingRateText}" Margin="0,4,0,0" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <TextBlock Text="Guest" Style="{StaticResource CyberFieldLabelStyle}" Margin="0,18,0,0" /><ComboBox ItemsSource="{Binding Guests}" SelectedItem="{Binding SelectedBookingGuest}" DisplayMemberPath="FullName" Style="{StaticResource CyberComboBoxStyle}" Margin="0,6,0,0" />
+                    <Grid Margin="0,14,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><StackPanel Margin="0,0,8,0"><TextBlock Text="Start date" Style="{StaticResource CyberFieldLabelStyle}" /><DatePicker SelectedDate="{Binding BookingStartDate}" Margin="0,6,0,0" /><TextBlock Text="Start time" Style="{StaticResource CyberFieldLabelStyle}" Margin="0,10,0,0" /><TextBox Text="{Binding BookingStartTime, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource CyberTextBoxStyle}" Margin="0,6,0,0" /></StackPanel><StackPanel Grid.Column="1" Margin="8,0,0,0"><TextBlock Text="End date" Style="{StaticResource CyberFieldLabelStyle}" /><DatePicker SelectedDate="{Binding BookingEndDate}" Margin="0,6,0,0" /><TextBlock Text="End time" Style="{StaticResource CyberFieldLabelStyle}" Margin="0,10,0,0" /><TextBox Text="{Binding BookingEndTime, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource CyberTextBoxStyle}" Margin="0,6,0,0" /></StackPanel></Grid>
+                    <Grid Margin="0,14,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><StackPanel Margin="0,0,8,0"><TextBlock Text="Initial status" Style="{StaticResource CyberFieldLabelStyle}" /><ComboBox ItemsSource="{Binding BookingStatuses}" SelectedItem="{Binding BookingStatus}" Style="{StaticResource CyberComboBoxStyle}" Margin="0,6,0,0" /></StackPanel><Border Grid.Column="1" Margin="8,0,0,0" Padding="14" Style="{StaticResource CyberInfoPanelStyle}"><StackPanel><TextBlock Text="{Binding BookingTotalText}" Foreground="{DynamicResource AccentBrush}" FontSize="17" FontWeight="Bold" /><TextBlock Text="{Binding BookingUnits, StringFormat={}{0} billable unit(s)}" Margin="0,5,0,0" Foreground="{DynamicResource MutedTextBrush}" /></StackPanel></Border></Grid>
+                    <TextBlock Text="Notes / event details" Style="{StaticResource CyberFieldLabelStyle}" Margin="0,14,0,0" /><TextBox Text="{Binding BookingNotes, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource CyberTextAreaStyle}" Margin="0,6,0,0" MinHeight="70" />
+                    <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource DangerBrush}" Margin="0,12,0,0" TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0"><Button Content="Cancel" Command="{Binding CancelCommand}" Style="{StaticResource CyberSecondaryButtonStyle}" /><Button Command="{Binding SaveBookingCommand}" Style="{StaticResource CyberPrimaryButtonStyle}" Margin="10,0,0,0"><TextBlock Text="Confirm Booking" Foreground="{DynamicResource OnPrimaryBrush}" FontWeight="Bold" /></Button></StackPanel>
+                </StackPanel></ScrollViewer>
+            </Border>
+        </Grid>
+
+        <!-- Delete modal -->
+        <Grid Grid.RowSpan="2" Background="{DynamicResource ModalOverlayBrush}" Panel.ZIndex="33">
+            <Grid.Style><Style TargetType="Grid"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding IsDeleteConfirmationOpen}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></Grid.Style>
+            <Border Width="430" Style="{StaticResource CyberModalCardStyle}" HorizontalAlignment="Center" VerticalAlignment="Center"><StackPanel><TextBlock Text="DELETE RENTAL ASSET" Foreground="{DynamicResource DangerBrush}" FontSize="12" FontWeight="Bold" /><TextBlock Text="Remove this rental asset?" Margin="0,8,0,0" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="22" FontWeight="Bold" /><TextBlock Text="{Binding SelectedAsset.DisplayName}" Margin="0,8,0,0" Foreground="{DynamicResource TextSecondaryBrush}" /><TextBlock Text="{Binding ErrorMessage}" Margin="0,10,0,0" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" /><StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0"><Button Content="Cancel" Command="{Binding CancelCommand}" Style="{StaticResource CyberSecondaryButtonStyle}" /><Button Content="Delete" Command="{Binding ConfirmDeleteAssetCommand}" Style="{StaticResource CyberDangerButtonStyle}" Margin="10,0,0,0" /></StackPanel></StackPanel></Border>
+        </Grid>
+    </Grid>
+</UserControl>

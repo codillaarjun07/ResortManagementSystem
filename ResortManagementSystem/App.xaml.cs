@@ -12,6 +12,16 @@ public partial class App : Application
 
         DatabaseService databaseService = new();
         databaseService.InitializeDatabase();
+
+        try
+        {
+            new ReservationRepository().ExpireAbandonedPendingReservations();
+        }
+        catch
+        {
+            // Cleanup will retry from the reservations page.
+        }
+
         ThemeService.Initialize();
 
         if (!string.IsNullOrWhiteSpace(DatabaseService.StartupWarning))

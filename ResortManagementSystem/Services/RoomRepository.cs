@@ -127,7 +127,8 @@ public class RoomRepository
             FROM Reservations res
             INNER JOIN Guests g ON g.Id = res.GuestId
             WHERE res.RoomId = $roomId
-              AND res.Status IN ('Checked In', 'Reserved')
+              AND res.Status IN ('Checked In', 'Reserved', 'Confirmed', 'Pending')
+              AND (res.Status <> 'Pending' OR res.ExpiresAt IS NULL OR res.ExpiresAt > CURRENT_TIMESTAMP)
               AND date(res.CheckOutDate) >= date('now', 'localtime')
             ORDER BY
                 CASE WHEN res.Status = 'Checked In' THEN 0 ELSE 1 END,
@@ -168,7 +169,7 @@ public class RoomRepository
         }
         else
         {
-            room.EffectiveStatus = "Reserved";
+            room.EffectiveStatus = room.ActiveReservationStatus == "Pending" ? "Pending" : "Reserved";
         }
     }
 

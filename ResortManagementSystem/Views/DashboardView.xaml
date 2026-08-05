@@ -2,6 +2,15 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <UserControl.Resources>
+        <!-- DASHBOARD_HEADER_READABILITY_FIX_V1 -->
+        <!--
+            The main workspace remains a light frosted surface in both themes.
+            Keep the dashboard introduction text dark so it never becomes
+            white-on-white when the application switches to Dark Mode.
+        -->
+        <SolidColorBrush x:Key="DashboardHeaderTitleBrush" Color="#0F172A" />
+        <SolidColorBrush x:Key="DashboardHeaderDescriptionBrush" Color="#475569" />
+
         <Style x:Key="TileButtonStyle" TargetType="Button">
             <Setter Property="Foreground" Value="White" />
             <Setter Property="BorderBrush" Value="#22FFFFFF" />
@@ -86,12 +95,12 @@
                                FontWeight="Bold" />
                     <TextBlock Text="Choose a module to get started"
                                Margin="0,7,0,0"
-                               Foreground="{DynamicResource TextPrimaryBrush}"
+                               Foreground="{StaticResource DashboardHeaderTitleBrush}"
                                FontSize="24"
                                FontWeight="Bold" />
                     <TextBlock Text="Live operational tiles keep the most important resort workflows one click away."
                                Margin="0,6,0,0"
-                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               Foreground="{StaticResource DashboardHeaderDescriptionBrush}"
                                FontSize="12" />
                 </StackPanel>
 
@@ -132,7 +141,6 @@
                         Grid.ColumnSpan="2"
                         Margin="6"
                         Background="{DynamicResource TileRoomsBrush}"
-                        ToolTip="Open Rooms"
                         Command="{Binding DataContext.ShowRoomsCommand, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type Window}}}"
                         Style="{StaticResource TileButtonStyle}">
                     <Grid>
@@ -167,7 +175,6 @@
                         Grid.Column="2"
                         Margin="6"
                         Background="{DynamicResource TileGuestsBrush}"
-                        ToolTip="Open Guests"
                         Command="{Binding DataContext.ShowGuestsCommand, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type Window}}}"
                         Style="{StaticResource TileButtonStyle}">
                     <Grid>
@@ -184,7 +191,6 @@
                         Grid.Column="0"
                         Margin="6"
                         Background="{DynamicResource TileReservationsBrush}"
-                        ToolTip="Open Reservations"
                         Command="{Binding DataContext.ShowBookingsCommand, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type Window}}}"
                         Style="{StaticResource TileButtonStyle}">
                     <Grid>
@@ -208,8 +214,9 @@
                             <TextBlock Text="&#xE787;" Style="{StaticResource TileIconStyle}" />
                         </Grid>
                         <StackPanel Grid.Row="2">
-                            <TextBlock Text="Reservations" Style="{StaticResource TileTitleStyle}" />
-                            <TextBlock Text="Bookings, dates, rooms, and totals"
+                            <!-- INTEGRATED_ROOM_RENTAL_RESERVATIONS_V1:dashboard-tile -->
+                            <TextBlock Text="Room Reservations" Style="{StaticResource TileTitleStyle}" />
+                            <TextBlock Text="Room bookings, dates, guests, and totals"
                                        Style="{StaticResource TileCaptionStyle}" />
                         </StackPanel>
                     </Grid>
@@ -219,7 +226,6 @@
                         Grid.Column="1"
                         Margin="6"
                         Background="{DynamicResource TilePaymentsBrush}"
-                        ToolTip="Open Payments"
                         Command="{Binding DataContext.ShowPaymentsCommand, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type Window}}}"
                         Style="{StaticResource TileButtonStyle}">
                     <Grid>
@@ -245,7 +251,6 @@
                         Grid.Column="2"
                         Margin="6"
                         Background="{DynamicResource TileFoodBrush}"
-                        ToolTip="Open Food Packages"
                         Command="{Binding DataContext.ShowFoodPackagesCommand, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type Window}}}"
                         Style="{StaticResource TileButtonStyle}">
                     <Grid>
@@ -262,7 +267,6 @@
                         Grid.Column="0"
                         Margin="6"
                         Background="{DynamicResource TileUsersBrush}"
-                        ToolTip="Open Users"
                         Command="{Binding DataContext.ShowUsersCommand, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type Window}}}"
                         Style="{StaticResource TileButtonStyle}">
                     <Grid>
@@ -280,7 +284,6 @@
                         Grid.ColumnSpan="2"
                         Margin="6"
                         Background="{DynamicResource TileSettingsBrush}"
-                        ToolTip="Open Settings"
                         Command="{Binding DataContext.ShowSettingsCommand, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type Window}}}"
                         Style="{StaticResource TileButtonStyle}">
                     <Grid>

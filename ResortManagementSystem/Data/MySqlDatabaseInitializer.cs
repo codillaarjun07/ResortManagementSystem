@@ -5,7 +5,6 @@ namespace ResortManagementSystem.Data;
 
 public sealed class MySqlDatabaseInitializer
 {
-    private const string MigrationFileName = "001_create_resort_management_schema.sql";
     private readonly string _connectionString;
 
     public MySqlDatabaseInitializer(string connectionString)
@@ -15,49 +14,61 @@ public sealed class MySqlDatabaseInitializer
 
     public void Initialize()
     {
-        string script = File.ReadAllText(ResolveMigrationPath());
-
+        string migrationFolder = ResolveMigrationFolder();
         using MySqlConnection connection = new(_connectionString);
         connection.Open();
 
-        foreach (string statement in SplitStatements(script))
+        using (MySqlCommand history = new(
+                   """
+                   CREATE TABLE IF NOT EXISTS SchemaMigrations (
+                       Version VARCHAR(255) NOT NULL PRIMARY KEY,
+                       AppliedAt DATETIME NOT NULL
+                   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+                   """,
+                   connection))
         {
-            using MySqlCommand command = new(statement, connection)
+            history.ExecuteNonQuery();
+        }
+
+        foreach (string file in Directory.GetFiles(migrationFolder, "*.sql").OrderBy(Path.GetFileName))
+        {
+            string version = Path.GetFileName(file);
+            if (IsApplied(connection, version)) continue;
+
+            string script = File.ReadAllText(file);
+            foreach (string statement in SplitStatements(script))
             {
-                CommandTimeout = 60
-            };
-            command.ExecuteNonQuery();
+                using MySqlCommand command = new(statement, connection) { CommandTimeout = 60 };
+                command.ExecuteNonQuery();
+            }
+
+            using MySqlCommand record = new(
+                "INSERT INTO SchemaMigrations (Version, AppliedAt) VALUES (@version, UTC_TIMESTAMP());",
+                connection);
+            record.Parameters.AddWithValue("@version", version);
+            record.ExecuteNonQuery();
         }
     }
 
-    private static string ResolveMigrationPath()
+    private static bool IsApplied(MySqlConnection connection, string version)
     {
-        string outputPath = Path.Combine(
-            AppContext.BaseDirectory,
-            "Database",
-            "MySql",
-            MigrationFileName);
-        if (File.Exists(outputPath))
-        {
-            return outputPath;
-        }
+        using MySqlCommand command = new(
+            "SELECT COUNT(*) FROM SchemaMigrations WHERE Version = @version;",
+            connection);
+        command.Parameters.AddWithValue("@version", version);
+        return Convert.ToInt32(command.ExecuteScalar() ?? 0) > 0;
+    }
+
+    private static string ResolveMigrationFolder()
+    {
+        string outputPath = Path.Combine(AppContext.BaseDirectory, "Database", "MySql");
+        if (Directory.Exists(outputPath)) return outputPath;
 
         string developmentPath = Path.GetFullPath(Path.Combine(
-            AppContext.BaseDirectory,
-            "..",
-            "..",
-            "..",
-            "Database",
-            "MySql",
-            MigrationFileName));
-        if (File.Exists(developmentPath))
-        {
-            return developmentPath;
-        }
+            AppContext.BaseDirectory, "..", "..", "..", "Database", "MySql"));
+        if (Directory.Exists(developmentPath)) return developmentPath;
 
-        throw new FileNotFoundException(
-            $"MySQL migration file was not found: {MigrationFileName}",
-            outputPath);
+        throw new DirectoryNotFoundException($"MySQL migration folder was not found: {outputPath}");
     }
 
     private static IEnumerable<string> SplitStatements(string script)
@@ -66,13 +77,7 @@ public sealed class MySqlDatabaseInitializer
         foreach (string part in withoutBom.Split(';'))
         {
             string statement = part.Trim();
-            if (string.IsNullOrWhiteSpace(statement))
-            {
-                continue;
-            }
-
-            // A trailing semicolon is optional for MySqlCommand, but keeping it
-            // makes logged SQL easier to copy into phpMyAdmin when debugging.
+            if (string.IsNullOrWhiteSpace(statement)) continue;
             yield return statement + ";";
         }
     }

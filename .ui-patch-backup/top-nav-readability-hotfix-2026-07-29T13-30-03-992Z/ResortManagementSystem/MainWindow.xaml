@@ -1,0 +1,590 @@
+<Window x:Class="ResortManagementSystem.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="Resort Management System"
+        Width="1440"
+        Height="860"
+        MinWidth="1120"
+        MinHeight="700"
+        WindowState="Maximized"
+        WindowStartupLocation="CenterScreen"
+        Background="#07111E">
+    <Window.Resources>
+        <Style x:Key="TopNavButtonStyle" TargetType="Button">
+            <Style.Resources>
+                <Style TargetType="TextBlock">
+                    <Setter Property="Foreground"
+                            Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                </Style>
+            </Style.Resources>
+            <Setter Property="Height" Value="40" />
+            <Setter Property="MinWidth" Value="78" />
+            <Setter Property="Padding" Value="15,0" />
+            <Setter Property="Margin" Value="2,0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#CFE0EC" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="NavBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="12"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              TextElement.Foreground="{TemplateBinding Foreground}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="NavBorder" Property="Background" Value="#20FFFFFF" />
+                                <Setter TargetName="NavBorder" Property="BorderBrush" Value="#38FFFFFF" />
+                                <Setter Property="Foreground" Value="White" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="NavBorder" Property="Opacity" Value="0.78" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ActiveTopNavButtonStyle" TargetType="Button" BasedOn="{StaticResource TopNavButtonStyle}">
+            <Setter Property="Background" Value="#2A22D3EE" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderBrush" Value="#7022D3EE" />
+        </Style>
+
+        <Style x:Key="MoreToggleStyle" TargetType="ToggleButton">
+            <Setter Property="Height" Value="40" />
+            <Setter Property="Padding" Value="15,0" />
+            <Setter Property="Margin" Value="2,0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#CFE0EC" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="ToggleBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="12"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              TextElement.Foreground="{TemplateBinding Foreground}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ToggleBorder" Property="Background" Value="#20FFFFFF" />
+                                <Setter Property="Foreground" Value="White" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="ToggleBorder" Property="Background" Value="#2A22D3EE" />
+                                <Setter TargetName="ToggleBorder" Property="BorderBrush" Value="#7022D3EE" />
+                                <Setter Property="Foreground" Value="White" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="TopIconButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="40" />
+            <Setter Property="MinWidth" Value="40" />
+            <Setter Property="Height" Value="40" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="4,0" />
+            <Setter Property="Background" Value="#16FFFFFF" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderBrush" Value="#35FFFFFF" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="IconBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="12">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              TextElement.Foreground="{TemplateBinding Foreground}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="IconBorder" Property="Background" Value="#2BFFFFFF" />
+                                <Setter TargetName="IconBorder" Property="BorderBrush" Value="#62FFFFFF" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="IconBorder" Property="Opacity" Value="0.75" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PopupMenuButtonStyle" TargetType="Button">
+            <Setter Property="Height" Value="42" />
+            <Setter Property="Padding" Value="13,0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#102033" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="MenuBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="10"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter VerticalAlignment="Center"
+                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              TextElement.Foreground="{TemplateBinding Foreground}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="MenuBorder" Property="Background" Value="#3622D3EE" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid Background="#07111E">
+        <!-- Shared resort image, identical to the landing-page branding source. -->
+        <Grid IsHitTestVisible="False">
+            <Border>
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#0B1D2C" Offset="0" />
+                        <GradientStop Color="#123247" Offset="0.52" />
+                        <GradientStop Color="#07111E" Offset="1" />
+                    </LinearGradientBrush>
+                </Border.Background>
+            </Border>
+
+            <Image Source="{Binding LoginBackgroundPath}"
+                   Stretch="UniformToFill"
+                   Opacity="0.82">
+                <Image.Style>
+                    <Style TargetType="Image">
+                        <Setter Property="Visibility" Value="Visible" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding HasLoginBackground}" Value="False">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Image.Style>
+            </Image>
+
+            <Border>
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#B807111E" Offset="0" />
+                        <GradientStop Color="#760A1825" Offset="0.48" />
+                        <GradientStop Color="#A8081420" Offset="1" />
+                    </LinearGradientBrush>
+                </Border.Background>
+            </Border>
+
+            <Ellipse Width="440"
+                     Height="440"
+                     Margin="0,-260,-180,0"
+                     HorizontalAlignment="Right"
+                     VerticalAlignment="Top"
+                     Fill="#0EFFFFFF" />
+            <Ellipse Width="360"
+                     Height="360"
+                     Margin="0,0,100,-240"
+                     HorizontalAlignment="Right"
+                     VerticalAlignment="Bottom"
+                     Fill="#1022D3EE" />
+        </Grid>
+
+        <Grid Margin="22">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- TOP NAVIGATION -->
+            <Border Grid.Row="0" Style="{StaticResource GlassTopBarStyle}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <Grid VerticalAlignment="Center" Margin="2,0,24,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <Grid Width="48" Height="48" Margin="0,0,12,0">
+                            <Border Background="#22FFFFFF"
+                                    BorderBrush="#42FFFFFF"
+                                    BorderThickness="1"
+                                    CornerRadius="14">
+                                <Image Source="{Binding AppLogoPath}" Margin="6" Stretch="Uniform">
+                                    <Image.Style>
+                                        <Style TargetType="Image">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding HasAppLogo}" Value="False">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Image.Style>
+                                </Image>
+                            </Border>
+                            <Border Background="#D422D3EE" CornerRadius="14">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding HasAppLogo}" Value="False">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <TextBlock Text="R"
+                                           Foreground="#07111E"
+                                           FontSize="22"
+                                           FontWeight="Bold"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" />
+                            </Border>
+                        </Grid>
+
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="RESORT"
+                                       Foreground="White"
+                                       FontSize="18"
+                                       FontWeight="Bold" />
+                            <TextBlock Text="MANAGEMENT SYSTEM"
+                                       Margin="0,2,0,0"
+                                       Foreground="#AFC7D8"
+                                       FontSize="9"
+                                       FontWeight="SemiBold" />
+                        </StackPanel>
+                    </Grid>
+
+                    <ScrollViewer Grid.Column="1"
+                                  HorizontalScrollBarVisibility="Hidden"
+                                  VerticalScrollBarVisibility="Disabled"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="Dashboard" Command="{Binding ShowDashboardCommand}">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource TopNavButtonStyle}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding SelectedMenu}" Value="Dashboard">
+                                                <Setter Property="Background" Value="#2A22D3EE" />
+                                                <Setter Property="Foreground" Value="White" />
+                                                <Setter Property="BorderBrush" Value="#7022D3EE" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+
+                            <Button Content="Rooms" Command="{Binding ShowRoomsCommand}">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource TopNavButtonStyle}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding SelectedMenu}" Value="Rooms">
+                                                <Setter Property="Background" Value="#2A22D3EE" />
+                                                <Setter Property="Foreground" Value="White" />
+                                                <Setter Property="BorderBrush" Value="#7022D3EE" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+
+                            <Button Content="Rentals" Command="{Binding ShowRentalsCommand}">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource TopNavButtonStyle}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding SelectedMenu}" Value="Rentals &amp; Amenities">
+                                                <Setter Property="Background" Value="#2A22D3EE" />
+                                                <Setter Property="Foreground" Value="White" />
+                                                <Setter Property="BorderBrush" Value="#7022D3EE" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+
+                            <Button Content="Guests" Command="{Binding ShowGuestsCommand}">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource TopNavButtonStyle}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding SelectedMenu}" Value="Guests">
+                                                <Setter Property="Background" Value="#2A22D3EE" />
+                                                <Setter Property="Foreground" Value="White" />
+                                                <Setter Property="BorderBrush" Value="#7022D3EE" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+
+                            <Button Content="Reservations" Command="{Binding ShowBookingsCommand}">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource TopNavButtonStyle}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding SelectedMenu}" Value="Reservations">
+                                                <Setter Property="Background" Value="#2A22D3EE" />
+                                                <Setter Property="Foreground" Value="White" />
+                                                <Setter Property="BorderBrush" Value="#7022D3EE" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+
+                            <ToggleButton x:Name="MoreMenuToggle" Style="{StaticResource MoreToggleStyle}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="More" />
+                                    <TextBlock Text="&#xE70D;"
+                                               Margin="8,1,0,0"
+                                               FontFamily="Segoe MDL2 Assets"
+                                               FontSize="10" />
+                                </StackPanel>
+                            </ToggleButton>
+
+                            <Popup PlacementTarget="{Binding ElementName=MoreMenuToggle}"
+                                   Placement="Bottom"
+                                   VerticalOffset="8"
+                                   IsOpen="{Binding IsChecked, ElementName=MoreMenuToggle, Mode=TwoWay}"
+                                   StaysOpen="False"
+                                   AllowsTransparency="True">
+                                <Border Width="210" Style="{StaticResource GlassPopupStyle}">
+                                    <StackPanel>
+                                        <TextBlock Text="MORE MODULES"
+                                                   Margin="10,2,0,8"
+                                                   Foreground="#527086"
+                                                   FontSize="9"
+                                                   FontWeight="Bold" />
+                                        <Button Content="Payments" Command="{Binding ShowPaymentsCommand}" Style="{StaticResource PopupMenuButtonStyle}" />
+                                        <Button Content="Food Packages" Command="{Binding ShowFoodPackagesCommand}" Style="{StaticResource PopupMenuButtonStyle}" />
+                                        <Border Height="1" Margin="8,5" Background="#1E0B2031" />
+                                        <Button Content="Users" Command="{Binding ShowUsersCommand}" Style="{StaticResource PopupMenuButtonStyle}" />
+                                        <Button Content="Settings" Command="{Binding ShowSettingsCommand}" Style="{StaticResource PopupMenuButtonStyle}" />
+                                    </StackPanel>
+                                </Border>
+                            </Popup>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Height="40"
+                                MinWidth="116"
+                                Margin="4,0"
+                                Padding="13,0"
+                                Command="{Binding ToggleThemeCommand}"
+                                Style="{StaticResource TopIconButtonStyle}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding ThemeToggleIcon}" FontSize="15" />
+                                <TextBlock Text="{Binding ThemeToggleText}" Margin="7,0,0,0" FontSize="11" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </Button>
+
+                        <Grid Margin="1,0">
+                            <Button x:Name="NotificationButton"
+                                    ToolTip="Notifications"
+                                    Command="{Binding ToggleNotificationsCommand}"
+                                    Style="{StaticResource TopIconButtonStyle}">
+                                <TextBlock Text="&#xE7F4;" FontFamily="Segoe MDL2 Assets" FontSize="16" />
+                            </Button>
+
+                            <Border MinWidth="18"
+                                    Height="18"
+                                    Padding="4,0"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Top"
+                                    Margin="0,-5,-4,0"
+                                    Background="#FB7185"
+                                    CornerRadius="9"
+                                    IsHitTestVisible="False">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding HasUnreadNotifications}" Value="True">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <TextBlock Text="{Binding NotificationBadgeText}"
+                                           Foreground="White"
+                                           FontSize="9"
+                                           FontWeight="Bold"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" />
+                            </Border>
+
+                            <Popup PlacementTarget="{Binding ElementName=NotificationButton}"
+                                   Placement="Bottom"
+                                   HorizontalOffset="-320"
+                                   VerticalOffset="9"
+                                   IsOpen="{Binding IsNotificationPanelOpen, Mode=TwoWay}"
+                                   StaysOpen="False"
+                                   AllowsTransparency="True">
+                                <Border Width="370" Style="{StaticResource GlassPopupStyle}">
+                                    <StackPanel>
+                                        <Grid Margin="0,0,0,12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel>
+                                                <TextBlock Text="Notifications" Foreground="#102033" FontSize="17" FontWeight="Bold" />
+                                                <TextBlock Text="Latest resort activity" Margin="0,2,0,0" Foreground="#60788A" FontSize="11" />
+                                            </StackPanel>
+                                            <Button Grid.Column="1"
+                                                    Content="Mark all read"
+                                                    Command="{Binding MarkAllNotificationsReadCommand}"
+                                                    Style="{StaticResource PopupMenuButtonStyle}"
+                                                    Height="32"
+                                                    Padding="10,0" />
+                                        </Grid>
+                                        <TextBlock Text="{Binding NotificationsEmptyText}"
+                                                   Foreground="#60788A"
+                                                   Margin="4,8" />
+                                        <ScrollViewer MaxHeight="380" VerticalScrollBarVisibility="Auto">
+                                            <ItemsControl ItemsSource="{Binding Notifications}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Button Command="{Binding DataContext.MarkNotificationReadCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                                CommandParameter="{Binding}"
+                                                                Background="Transparent"
+                                                                BorderThickness="0"
+                                                                Padding="0"
+                                                                HorizontalContentAlignment="Stretch">
+                                                            <Border Margin="0,0,0,8"
+                                                                    Padding="12"
+                                                                    Background="#98FFFFFF"
+                                                                    BorderBrush="#52FFFFFF"
+                                                                    BorderThickness="1"
+                                                                    CornerRadius="11">
+                                                                <StackPanel>
+                                                                    <TextBlock Text="{Binding Title}" Foreground="#102033" FontWeight="SemiBold" />
+                                                                    <TextBlock Text="{Binding Message}" Margin="0,4,0,0" Foreground="#40576A" FontSize="12" TextWrapping="Wrap" />
+                                                                    <TextBlock Text="{Binding CreatedDisplay}" Margin="0,6,0,0" Foreground="#6C8190" FontSize="10" />
+                                                                </StackPanel>
+                                                            </Border>
+                                                        </Button>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </ScrollViewer>
+                                    </StackPanel>
+                                </Border>
+                            </Popup>
+                        </Grid>
+
+                        <Border Margin="6,0,4,0"
+                                Padding="8,5"
+                                Background="#16FFFFFF"
+                                BorderBrush="#35FFFFFF"
+                                BorderThickness="1"
+                                CornerRadius="13">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <Grid Width="34" Height="34">
+                                    <Ellipse>
+                                        <Ellipse.Style>
+                                            <Style TargetType="Ellipse">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                                <Setter Property="Fill">
+                                                    <Setter.Value>
+                                                        <ImageBrush ImageSource="{Binding CurrentUserProfileImagePath}" Stretch="UniformToFill" />
+                                                    </Setter.Value>
+                                                </Setter>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding HasCurrentUserImage}" Value="False">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Ellipse.Style>
+                                    </Ellipse>
+                                    <Border Background="#2A22D3EE" CornerRadius="17">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding HasCurrentUserImage}" Value="False">
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <TextBlock Text="{Binding CurrentUserInitials}"
+                                                   Foreground="White"
+                                                   FontWeight="Bold"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center" />
+                                    </Border>
+                                </Grid>
+
+                                <StackPanel Grid.Column="1" Margin="9,0,5,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding CurrentUsername}" Foreground="White" FontSize="11" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding CurrentUserRole}" Margin="0,1,0,0" Foreground="#AFC7D8" FontSize="9" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <Button ToolTip="Log out"
+                                Command="{Binding LogoutCommand}"
+                                Style="{StaticResource TopIconButtonStyle}">
+                            <TextBlock Text="&#xE8AC;" FontFamily="Segoe MDL2 Assets" FontSize="16" />
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- FULL-WIDTH GLASS WORKSPACE. No duplicate page title is added here. -->
+            <Border Grid.Row="1"
+                    Margin="0,16,0,0"
+                    Style="{StaticResource GlassWorkspaceStyle}">
+                <ContentControl Content="{Binding CurrentView}" />
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

@@ -4,6 +4,8 @@
              xmlns:models="clr-namespace:ResortManagementSystem.Models">
     <UserControl.Resources>
         <Style x:Key="PrimaryButtonStyle" TargetType="Button">
+            <!-- USERS_BUTTON_TEXT_HARD_FIX_V1 -->
+            <!-- LIGHT_MODE_BUTTON_TEXT_FIX_V3:PrimaryButtonStyle -->
             <Setter Property="Height" Value="38" />
             <Setter Property="Padding" Value="18,0" />
             <Setter Property="Background" Value="{DynamicResource PrimaryBrush}" />
@@ -21,7 +23,9 @@
                                 CornerRadius="10"
                                 Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center"
-                                              VerticalAlignment="Center" />
+                                              VerticalAlignment="Center"
+                                              RecognizesAccessKey="True"
+                                              TextElement.Foreground="{TemplateBinding Foreground}" />
                         </Border>
                     </ControlTemplate>
                 </Setter.Value>
@@ -29,14 +33,17 @@
         </Style>
 
         <Style x:Key="LightButtonStyle" TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
+            <!-- LIGHT_MODE_BUTTON_TEXT_FIX_V3:LightButtonStyle -->
             <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
             <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
             <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
         </Style>
 
         <Style x:Key="DangerButtonStyle" TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
+            <!-- LIGHT_MODE_BUTTON_TEXT_FIX_V3:DangerButtonStyle -->
             <Setter Property="Background" Value="#B42318" />
-            <Setter Property="BorderBrush" Value="#B42318" />
+                        <Setter Property="Foreground" Value="#FFFFFF" />
+<Setter Property="BorderBrush" Value="#B42318" />
         </Style>
 
         <Style x:Key="InputStyle" TargetType="TextBox">
@@ -60,7 +67,7 @@
 
         <Style x:Key="ModalOverlayStyle" TargetType="Grid">
             <Setter Property="Visibility" Value="Collapsed" />
-            <Setter Property="Background" Value="#66000000" />
+            <Setter Property="Background" Value="{DynamicResource GlassModalOverlayBrush}" />
         </Style>
     </UserControl.Resources>
 
@@ -103,9 +110,13 @@
                     </StackPanel>
 
                     <Button Grid.Column="1"
-                            Content="Add User"
                             Command="{Binding AddUserCommand}"
-                            Style="{StaticResource PrimaryButtonStyle}" />
+                            MinWidth="120"
+                             Style="{StaticResource PrimaryButtonStyle}">
+    <TextBlock Text="Add User"
+               Foreground="{DynamicResource OnPrimaryBrush}"
+               FontWeight="SemiBold" />
+</Button>
                 </Grid>
 
                 <Grid Grid.Row="1" Margin="0,22,0,18">
@@ -353,9 +364,13 @@
                                        FontSize="12" />
                             <StackPanel Orientation="Horizontal"
                                         Margin="0,8,0,0">
-                                <Button Content="Upload Photo"
+                                <Button
                                         Click="UploadPhotoButton_Click"
-                                        Style="{StaticResource PrimaryButtonStyle}" />
+                                        Style="{StaticResource PrimaryButtonStyle}">
+    <TextBlock Text="Upload Photo"
+               Foreground="{DynamicResource OnPrimaryBrush}"
+               FontWeight="SemiBold" />
+</Button>
                                 <Button Content="Remove Photo"
                                         Margin="10,0,0,0"
                                         Command="{Binding RemovePhotoCommand}"
@@ -407,10 +422,14 @@
                         <Button Content="Cancel"
                                 Command="{Binding CancelCommand}"
                                 Style="{StaticResource LightButtonStyle}" />
-                        <Button Content="Save"
+                        <Button
                                 Margin="10,0,0,0"
                                 Command="{Binding SaveCommand}"
-                                Style="{StaticResource PrimaryButtonStyle}" />
+                                Style="{StaticResource PrimaryButtonStyle}">
+    <TextBlock Text="Save"
+               Foreground="{DynamicResource OnPrimaryBrush}"
+               FontWeight="SemiBold" />
+</Button>
                     </StackPanel>
                 </StackPanel>
             </Border>

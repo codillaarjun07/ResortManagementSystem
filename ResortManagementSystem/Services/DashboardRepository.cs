@@ -36,7 +36,7 @@ public class DashboardRepository
         if (TableExists(connection, "Reservations"))
         {
             using AppDbCommand reservationsCommand = connection.CreateCommand();
-            reservationsCommand.CommandText = "SELECT COUNT(*) FROM Reservations WHERE Status = 'Reserved';";
+            reservationsCommand.CommandText = "SELECT COUNT(*) FROM Reservations WHERE Status = 'Pending';";
 
             return Convert.ToInt32(reservationsCommand.ExecuteScalar() ?? 0);
         }

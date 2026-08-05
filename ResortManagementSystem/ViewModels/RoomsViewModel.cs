@@ -20,6 +20,9 @@ public partial class RoomsViewModel : ObservableObject
     public ObservableCollection<string> BudgetFilters { get; } = ["All", "Below 1,000", "1,000-3,000", "3,000-7,000", "Above 7,000"];
     public ObservableCollection<string> CapacityFilters { get; } = ["All", "1-2 guests", "3-4 guests", "5+ guests"];
 
+    // INTEGRATED_ROOM_RENTAL_RESERVATIONS_V1:rooms-tabs
+    [ObservableProperty] private int selectedWorkspaceTab;
+
     [ObservableProperty] private string searchText = string.Empty;
     [ObservableProperty] private string selectedStatusFilter = "All";
     [ObservableProperty] private string selectedRoomTypeFilter = "All";
@@ -68,6 +71,13 @@ public partial class RoomsViewModel : ObservableObject
     partial void OnSelectedBudgetFilterChanged(string value) => ApplyFilters();
     partial void OnSelectedCapacityFilterChanged(string value) => ApplyFilters();
     partial void OnImagePathChanged(string value) => HasRoomImage = !string.IsNullOrWhiteSpace(value);
+
+    // INTEGRATED_ROOM_RENTAL_RESERVATIONS_V1:rooms-tab-commands
+    [RelayCommand]
+    private void ShowLiveRooms() => SelectedWorkspaceTab = 0;
+
+    [RelayCommand]
+    private void ShowRoomReservations() => SelectedWorkspaceTab = 1;
 
     [RelayCommand]
     private void RefreshRooms() => LoadRooms();

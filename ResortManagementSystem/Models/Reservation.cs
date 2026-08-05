@@ -22,8 +22,13 @@ public class Reservation
     public int Nights { get; set; } = 1;
     public decimal TotalAmount { get; set; }
     public decimal AmountPaid { get; set; }
-    public string Status { get; set; } = "Reserved";
+    public string Status { get; set; } = "Pending";
     public string Notes { get; set; } = string.Empty;
+    public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
+    public DateTime UpdatedAtUtc { get; set; } = DateTime.UtcNow;
+    public DateTime StatusChangedAtUtc { get; set; } = DateTime.UtcNow;
+    public DateTime? ExpiresAtUtc { get; set; }
+    public int Version { get; set; } = 1;
 
     public decimal Balance => Math.Max(0m, TotalAmount - AmountPaid);
     public string PaymentStatus => AmountPaid <= 0m ? "Unpaid" : Balance <= 0.005m ? "Paid" : "Partial";
@@ -31,7 +36,10 @@ public class Reservation
         ? "Needs verification"
         : "Verified";
     public bool IsVerified => VerificationStatus == "Verified";
-    public bool CanCheckIn => Status == "Reserved";
+    public bool IsPending => Status == "Pending";
+    public bool CanConfirm => Status == "Pending";
+    public bool CanCancel => Status is "Pending" or "Confirmed" or "Reserved";
+    public bool CanCheckIn => Status is "Confirmed" or "Reserved";
     public bool CanCheckOut => Status == "Checked In";
     public string TotalDisplay => $"P{TotalAmount:N2}";
     public string PaidDisplay => $"P{AmountPaid:N2}";
@@ -41,6 +49,10 @@ public class Reservation
     public string StayDurationDisplay => $"{Nights} night{(Nights == 1 ? string.Empty : "s")}";
     public string SpecialRequestsDisplay => string.IsNullOrWhiteSpace(Notes) ? "No special requests recorded." : Notes;
     public string PreferencesDisplay => string.IsNullOrWhiteSpace(GuestNotes) ? "No guest preferences recorded." : GuestNotes;
+    public string ExpiryDisplay => ExpiresAtUtc.HasValue
+        ? $"Expires {ExpiresAtUtc.Value.ToLocalTime():MMM dd, h:mm tt}"
+        : string.Empty;
+
     public string GuestInitials
     {
         get

@@ -15,13 +15,16 @@ public partial class BookingsViewModel : ObservableObject
     private readonly RoomRepository _roomRepository = new();
     private readonly DispatcherTimer _refreshTimer;
     private List<Reservation> _allReservations = [];
+    private DateTime _lastCleanupUtc = DateTime.MinValue;
 
     public ObservableCollection<Reservation> Reservations { get; } = [];
     public ObservableCollection<Guest> Guests { get; } = [];
     public ObservableCollection<Room> Rooms { get; } = [];
     public ObservableCollection<Payment> ProfilePayments { get; } = [];
-    public ObservableCollection<string> StatusFilters { get; } = ["All", "Reserved", "Checked In", "Checked Out", "Cancelled"];
-    public ObservableCollection<string> ReservationStatuses { get; } = ["Reserved", "Checked In", "Checked Out", "Cancelled"];
+    public ObservableCollection<string> StatusFilters { get; } =
+        ["All", "Pending", "Confirmed", "Reserved", "Checked In", "Checked Out", "Cancelled", "Expired"];
+    public ObservableCollection<string> ReservationStatuses { get; } =
+        ["Pending", "Confirmed", "Reserved", "Checked In", "Checked Out", "Cancelled", "Expired"];
 
     [ObservableProperty] private string searchText = string.Empty;
     [ObservableProperty] private string selectedStatusFilter = "All";
@@ -32,6 +35,7 @@ public partial class BookingsViewModel : ObservableObject
     [ObservableProperty] private bool isDeleteConfirmationOpen;
     [ObservableProperty] private bool isGuestProfileOpen;
     [ObservableProperty] private bool isEditing;
+    [ObservableProperty] private bool isBusy;
     [ObservableProperty] private string formTitle = "Add Reservation";
     [ObservableProperty] private DateTime checkInDate = DateTime.Today;
     [ObservableProperty] private DateTime checkOutDate = DateTime.Today.AddDays(1);
@@ -39,7 +43,7 @@ public partial class BookingsViewModel : ObservableObject
     [ObservableProperty] private string checkOutTime = "12:00";
     [ObservableProperty] private int nights = 1;
     [ObservableProperty] private decimal totalAmount;
-    [ObservableProperty] private string reservationStatus = "Reserved";
+    [ObservableProperty] private string reservationStatus = "Pending";
     [ObservableProperty] private string notes = string.Empty;
     [ObservableProperty] private string errorMessage = string.Empty;
     [ObservableProperty] private Reservation? profileReservation;
@@ -50,15 +54,12 @@ public partial class BookingsViewModel : ObservableObject
 
     public BookingsViewModel()
     {
-        LoadLookups();
-        LoadReservations();
-        _refreshTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(15) };
+        RunMaintenanceAndRefresh();
+        _refreshTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(20) };
         _refreshTimer.Tick += (_, _) =>
         {
-            if (!IsReservationFormOpen && !IsDeleteConfirmationOpen && !IsGuestProfileOpen)
-            {
-                RefreshAfterSave();
-            }
+            if (!IsReservationFormOpen && !IsDeleteConfirmationOpen && !IsGuestProfileOpen && !IsBusy)
+                RunMaintenanceAndRefresh();
         };
         _refreshTimer.Start();
     }
@@ -66,6 +67,7 @@ public partial class BookingsViewModel : ObservableObject
     partial void OnSearchTextChanged(string value) => ApplyFilters();
     partial void OnSelectedStatusFilterChanged(string value) => ApplyFilters();
     partial void OnSelectedRoomChanged(Room? value) => CalculateTotals();
+
     partial void OnCheckInDateChanged(DateTime value)
     {
         if (CheckOutDate <= value)
@@ -75,10 +77,11 @@ public partial class BookingsViewModel : ObservableObject
         }
         CalculateTotals();
     }
+
     partial void OnCheckOutDateChanged(DateTime value) => CalculateTotals();
 
     [RelayCommand]
-    private void RefreshReservations() => RefreshAfterSave();
+    private void RefreshReservations() => RunMaintenanceAndRefresh(forceCleanup: true);
 
     [RelayCommand]
     private void OpenGuestProfile(Reservation? reservation)
@@ -98,21 +101,10 @@ public partial class BookingsViewModel : ObservableObject
         OnPropertyChanged(nameof(ProfilePaymentEmptyText));
     }
 
-    [RelayCommand]
-    private void CheckIn(Reservation? reservation)
-    {
-        if (reservation is null || !reservation.CanCheckIn) return;
-        _reservationRepository.UpdateReservationStatus(reservation.Id, "Checked In");
-        RefreshAfterStatusChange(reservation.Id);
-    }
-
-    [RelayCommand]
-    private void CheckOut(Reservation? reservation)
-    {
-        if (reservation is null || !reservation.CanCheckOut) return;
-        _reservationRepository.UpdateReservationStatus(reservation.Id, "Checked Out");
-        RefreshAfterStatusChange(reservation.Id);
-    }
+    [RelayCommand] private void Confirm(Reservation? reservation) => ChangeStatus(reservation, "Confirmed");
+    [RelayCommand] private void CancelReservation(Reservation? reservation) => ChangeStatus(reservation, "Cancelled");
+    [RelayCommand] private void CheckIn(Reservation? reservation) => ChangeStatus(reservation, "Checked In");
+    [RelayCommand] private void CheckOut(Reservation? reservation) => ChangeStatus(reservation, "Checked Out");
 
     [RelayCommand]
     private void AssignRoom(Reservation? reservation)
@@ -164,10 +156,17 @@ public partial class BookingsViewModel : ObservableObject
     private void ConfirmDelete()
     {
         if (SelectedReservation is null) return;
-        _reservationRepository.DeleteReservation(SelectedReservation.Id);
-        IsDeleteConfirmationOpen = false;
-        SelectedReservation = null;
-        RefreshAfterSave();
+        try
+        {
+            _reservationRepository.DeleteReservation(SelectedReservation.Id);
+            IsDeleteConfirmationOpen = false;
+            SelectedReservation = null;
+            RefreshAfterSave();
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = "Could not delete reservation: " + ex.Message;
+        }
     }
 
     [RelayCommand]
@@ -194,20 +193,25 @@ public partial class BookingsViewModel : ObservableObject
             ErrorMessage = "Check-out date must be after check-in date.";
             return;
         }
-        if (!TryNormalizeTime(CheckInTime, out string normalizedCheckIn) || !TryNormalizeTime(CheckOutTime, out string normalizedCheckOut))
+        if (!IsEditing && CheckInDate.Date < DateTime.Today)
+        {
+            ErrorMessage = "Check-in date cannot be in the past.";
+            return;
+        }
+        if (!TryNormalizeTime(CheckInTime, out string normalizedCheckIn) ||
+            !TryNormalizeTime(CheckOutTime, out string normalizedCheckOut))
         {
             ErrorMessage = "Use a valid time such as 14:00 or 2:00 PM.";
             return;
         }
-
-        int reservationId = IsEditing ? SelectedReservation?.Id ?? 0 : 0;
-        if (_reservationRepository.HasOverlappingReservation(SelectedRoom.Id, CheckInDate.Date, CheckOutDate.Date, reservationId))
+        if ((Notes ?? string.Empty).Length > 1000)
         {
-            ErrorMessage = "This room already has an active reservation for the selected dates.";
+            ErrorMessage = "Special requests cannot exceed 1,000 characters.";
             return;
         }
 
         CalculateTotals();
+        int reservationId = IsEditing ? SelectedReservation?.Id ?? 0 : 0;
         Reservation reservation = new()
         {
             Id = reservationId,
@@ -220,14 +224,27 @@ public partial class BookingsViewModel : ObservableObject
             Nights = Nights,
             TotalAmount = TotalAmount,
             Status = ReservationStatus,
-            Notes = Notes
+            Notes = InputSanitizer.MultiLine(Notes, 1000),
+            Version = SelectedReservation?.Version ?? 1
         };
 
-        if (IsEditing) _reservationRepository.UpdateReservation(reservation);
-        else _reservationRepository.AddReservation(reservation);
+        IsBusy = true;
+        try
+        {
+            ReservationSaveResult result = _reservationRepository.SaveReservationAtomic(reservation, IsEditing);
+            if (!result.Success)
+            {
+                ErrorMessage = result.Message;
+                return;
+            }
 
-        IsReservationFormOpen = false;
-        RefreshAfterSave();
+            IsReservationFormOpen = false;
+            RefreshAfterSave();
+        }
+        finally
+        {
+            IsBusy = false;
+        }
     }
 
     [RelayCommand]
@@ -236,6 +253,30 @@ public partial class BookingsViewModel : ObservableObject
         IsReservationFormOpen = false;
         IsDeleteConfirmationOpen = false;
         ErrorMessage = string.Empty;
+    }
+
+    private void ChangeStatus(Reservation? reservation, string status)
+    {
+        if (reservation is null || IsBusy) return;
+        ErrorMessage = string.Empty;
+        IsBusy = true;
+        try
+        {
+            ReservationSaveResult result = _reservationRepository.UpdateReservationStatusAtomic(
+                reservation.Id,
+                reservation.Version,
+                status);
+            if (!result.Success)
+            {
+                ErrorMessage = result.Message;
+                return;
+            }
+            RefreshAfterStatusChange(reservation.Id);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
     }
 
     private void LoadLookups()
@@ -302,10 +343,36 @@ public partial class BookingsViewModel : ObservableObject
         }
     }
 
+    private void RunMaintenanceAndRefresh(bool forceCleanup = false)
+    {
+        try
+        {
+            if (forceCleanup || DateTime.UtcNow - _lastCleanupUtc >= TimeSpan.FromMinutes(1))
+            {
+                _reservationRepository.ExpireAbandonedPendingReservations();
+                _lastCleanupUtc = DateTime.UtcNow;
+            }
+            RefreshAfterSave();
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = "Could not refresh reservations: " + ex.Message;
+        }
+    }
+
     private void RefreshAfterSave()
     {
         LoadLookups();
         LoadReservations();
+
+        // GUEST_MANAGEMENT_ROOM_PRESELECT_V1
+        int? pendingGuestId = GuestReservationLaunchContext.Consume("Room");
+        if (pendingGuestId.HasValue)
+        {
+            AddReservation();
+            SelectedGuest = Guests.FirstOrDefault(guest => guest.Id == pendingGuestId.Value);
+            CalculateTotals();
+        }
     }
 
     private void ClearForm()
@@ -318,7 +385,7 @@ public partial class BookingsViewModel : ObservableObject
         CheckOutDate = DateTime.Today.AddDays(1);
         CheckInTime = "14:00";
         CheckOutTime = "12:00";
-        ReservationStatus = "Reserved";
+        ReservationStatus = "Pending";
         Notes = string.Empty;
         ErrorMessage = string.Empty;
         CalculateTotals();
@@ -334,7 +401,12 @@ public partial class BookingsViewModel : ObservableObject
     private static bool TryNormalizeTime(string value, out string normalized)
     {
         string[] formats = ["H:mm", "HH:mm", "h:mm tt", "hh:mm tt"];
-        if (DateTime.TryParseExact(value.Trim(), formats, CultureInfo.InvariantCulture, DateTimeStyles.AllowWhiteSpaces, out DateTime parsed))
+        if (DateTime.TryParseExact(
+                value.Trim(),
+                formats,
+                CultureInfo.InvariantCulture,
+                DateTimeStyles.AllowWhiteSpaces,
+                out DateTime parsed))
         {
             normalized = parsed.ToString("HH:mm", CultureInfo.InvariantCulture);
             return true;

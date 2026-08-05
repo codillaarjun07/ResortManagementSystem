@@ -6,6 +6,7 @@ public class AppSettingsRepository
 {
     private readonly string _connectionString;
     private const string AppLogoPathKey = "AppLogoPath";
+    private const string LoginBackgroundPathKey = "LoginBackgroundPath"; // LANDING_LOGIN_PATCH_V1
 
     public AppSettingsRepository()
     {
@@ -55,5 +56,21 @@ public class AppSettingsRepository
     public void RemoveAppLogo()
     {
         SetSetting(AppLogoPathKey, string.Empty);
+    }
+
+
+    public string GetLoginBackgroundPath()
+    {
+        return GetSetting(LoginBackgroundPathKey);
+    }
+
+    public void SetLoginBackgroundPath(string path)
+    {
+        SetSetting(LoginBackgroundPathKey, path);
+    }
+
+    public void RemoveLoginBackground()
+    {
+        SetSetting(LoginBackgroundPathKey, string.Empty);
     }
 }

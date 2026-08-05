@@ -1,3 +1,5 @@
+using System.IO;
+
 namespace ResortManagementSystem.Models;
 
 public class Guest
@@ -12,4 +14,26 @@ public class Guest
     public string IdType { get; set; } = string.Empty;
     public string IdNumber { get; set; } = string.Empty;
     public string Notes { get; set; } = string.Empty;
+    public string AvatarPath { get; set; } = string.Empty;
+    public string PriorityStatus { get; set; } = "Standard";
+
+    public bool HasAvatar => !string.IsNullOrWhiteSpace(AvatarPath) && File.Exists(AvatarPath);
+
+    public string Initials
+    {
+        get
+        {
+            string[] parts = FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            return parts.Length switch
+            {
+                0 => "G",
+                1 => parts[0][0].ToString().ToUpperInvariant(),
+                _ => string.Concat(parts[0][0], parts[^1][0]).ToUpperInvariant()
+            };
+        }
+    }
+
+    public string PriorityDisplay => string.IsNullOrWhiteSpace(PriorityStatus)
+        ? "Standard"
+        : PriorityStatus;
 }
